@@ -55,8 +55,6 @@ const MENU_OR_ALERT = '[role="menu"], [role="alertdialog"]';
 const OVERLAY_SELECTOR = `${MENU_OR_ALERT}, [role="dialog"]`;
 const gridOwnsKeyboard = () =>
 	!document.activeElement?.closest(OVERLAY_SELECTOR);
-const gridOwnsActivation = () =>
-	gridOwnsKeyboard() && !document.activeElement?.closest("button");
 
 // The details drawer shows the selection, so arrows pressed in it still
 // move through the grid, unless they belong to a control there (a list,
@@ -167,7 +165,7 @@ export const useLibraryKeymap = ({
 		if (cursorBook !== undefined) {
 			bindings.push({
 				chord: "enter",
-				when: gridOwnsActivation,
+				when: gridOwnsKeyboard,
 				onMatch: () => openBookDetails(cursorBook),
 			});
 		}
@@ -198,7 +196,7 @@ export const useLibraryKeymap = ({
 	if (cursorBook !== undefined && quickLook.isSome) {
 		bindings.push({
 			chord: "space",
-			when: gridOwnsActivation,
+			when: gridOwnsKeyboard,
 			onMatch: () => {
 				const path = primaryLocalPath(cursorBook);
 				if (path !== null) safeAsyncEventHandler(() => quickLook.value(path))();
