@@ -15,7 +15,11 @@ import {
 import { usePlatform } from "@/lib/platform/context";
 import { libraryCatalog } from "@/lib/services/library-catalog";
 import { LibraryState, useLibraryStore } from "@/stores/library/store";
-import { createLibrary, setActiveLibrary } from "@/stores/settings/actions";
+import {
+	addEpubFolder,
+	createLibrary,
+	setActiveLibrary,
+} from "@/stores/settings/actions";
 import { useSettings } from "@/stores/settings/store";
 
 /** Failed retry checks resolve no earlier than this, so the "Checking…"
@@ -162,7 +166,7 @@ const runEffect = async (
 
 		case "open-adopt-picker": {
 			const path = await platformRef.current.dialogs.openDirectory({
-				title: "Select Calibre Library Folder",
+				title: "Choose an EPUB Folder or Calibre Library",
 			});
 			send(
 				path === null
@@ -188,13 +192,20 @@ const runEffect = async (
 			validateToken.current += 1;
 			const token = validateToken.current;
 			let valid = false;
+			let epubFolder = false;
 			try {
 				valid = await libraryCatalog.isValid(effect.path);
+				if (!valid)
+					epubFolder = await libraryCatalog.isValid(effect.path, "epub-folder");
 			} catch (error) {
 				console.error("Library validation failed:", error);
 			}
 			if (token === validateToken.current) {
-				send({ type: "VALIDATED", valid });
+				send(
+					epubFolder
+						? { type: "EPUB_FOLDER_VALIDATED" }
+						: { type: "VALIDATED", valid },
+				);
 			}
 			return;
 		}
@@ -231,10 +242,14 @@ const runEffect = async (
 			return;
 		}
 
+		case "commit-epub-folder":
 		case "commit-library": {
 			try {
 				const previousActive = useSettings.getState().activeLibraryId;
-				const id = await createLibrary(effect.path);
+				const folder = effect.kind === "commit-epub-folder";
+				const id = await (folder
+					? addEpubFolder(effect.path)
+					: createLibrary(effect.path));
 				await setActiveLibrary(id);
 				// Re-adopting the already-active library doesn't change settings,
 				// so the initializer hook won't re-run; restart a failed open
@@ -243,7 +258,11 @@ const runEffect = async (
 					previousActive === id &&
 					useLibraryStore.getState().libraryState === LibraryState.error
 				) {
-					void useLibraryStore.getState().actions.initialize(effect.path);
+					void useLibraryStore.getState().actions.initialize({
+						libraryPath: effect.path,
+						connectionType: "local",
+						libraryType: folder ? "epub-folder" : "calibre",
+					});
 				}
 			} catch (error) {
 				console.error("Failed to commit library to settings:", error);
@@ -258,7 +277,14 @@ const runEffect = async (
 			// (gated on `committed`) runs the initializer. Only a failed earlier
 			// open needs an explicit restart.
 			if (store.libraryState === LibraryState.error) {
-				void store.actions.initialize(effect.path);
+				const active = useSettings.getState().getActiveLibrary();
+				void store.actions.initialize({
+					libraryPath: effect.path,
+					connectionType: "local",
+					libraryType: active.isSome
+						? (active.value.kind ?? "calibre")
+						: "calibre",
+				});
 			}
 			return;
 		}
@@ -267,7 +293,11 @@ const runEffect = async (
 			const started = Date.now();
 			let ok = false;
 			try {
-				ok = await libraryCatalog.isValid(effect.path);
+				const active = useSettings.getState().getActiveLibrary();
+				ok = await libraryCatalog.isValid(
+					effect.path,
+					active.isSome ? active.value.kind : undefined,
+				);
 			} catch (error) {
 				console.error("Library revalidation failed:", error);
 			}
@@ -309,7 +339,7 @@ export const useBootDecision = (): BootDecision => {
 		}
 		const path = active.value.absolutePath;
 		void libraryCatalog
-			.isValid(path)
+			.isValid(path, active.value.kind)
 			.catch((error: unknown) => {
 				console.error("Boot library validation failed:", error);
 				return false;

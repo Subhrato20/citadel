@@ -45,6 +45,24 @@ const detected = (
 ): FlowEvent => ({ type: "DETECTED", detection: { path: CALIBRE, source } });
 
 describe("boot decision", () => {
+	it("opens a picked EPUB folder directly", () => {
+		const { snapshot, effects } = run(firstRun(), [
+			{ type: "DETECTED", detection: null },
+			{ type: "CHOOSE_ADOPT" },
+			{ type: "ADOPT_PICKED", path: PLAIN },
+			{ type: "EPUB_FOLDER_VALIDATED" },
+		]);
+		expect(snapshot).toMatchObject({
+			committed: true,
+			step: { id: "opening", via: "epub-folder" },
+		});
+		expect(effects.at(-1)).toEqual({ kind: "commit-epub-folder", path: PLAIN });
+		expect(
+			transition(snapshot, { type: "OPEN_READY", books: 2, authors: 1 })
+				.snapshot.step,
+		).toEqual({ id: "done", landing: "grid", path: PLAIN });
+	});
+
 	it("first-run starts detecting and requests detection", () => {
 		const { snapshot, effects } = firstRun();
 		expect(snapshot.step).toEqual({ id: "detecting" });

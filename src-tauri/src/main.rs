@@ -50,6 +50,8 @@ fn command_builder() -> Builder<tauri::Wry> {
             library::query::clb_query_path_sync_status,
             library::query::clb_query_default_new_library_path,
             library::query::clb_query_inspect_library_folder,
+            library::epub_folder::clb_query_epub_folder,
+            library::epub_folder::clb_cmd_open_epub_folder,
             // Library registry (citadel.db)
             library::registry::clb_query_libraries,
             library::registry::clb_cmd_register_library,
@@ -177,6 +179,14 @@ fn run_tauri_backend() -> std::io::Result<()> {
             app.asset_protocol_scope()
                 .allow_directory(staging.cover_dir(), false)?;
             app.manage(staging);
+
+            let folder_covers = app
+                .path()
+                .app_cache_dir()?
+                .join(library::epub_folder::COVER_DIR);
+            app.asset_protocol_scope()
+                .allow_directory(&folder_covers, false)?;
+            app.manage(library::epub_folder::EpubFolderIndex::new(folder_covers));
 
             // citadel.db lives in app data: the local user, its sharing
             // password and the library list (ADR 0009).

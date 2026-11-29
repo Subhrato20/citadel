@@ -25,7 +25,7 @@ export const VALIDATE_SPINNER_DELAY_MS = 150;
 export const REVEAL_ANIMATE_MIN = 100;
 
 export const ADOPT_INVALID_ERROR =
-	"No metadata.db inside. If your library lives in a subfolder, choose that folder instead.";
+	"Citadel couldn’t open that folder. Choose a readable EPUB folder or Calibre library.";
 export const CREATE_NONEMPTY_ERROR =
 	"This folder already contains files. Pick an empty folder for a new library.";
 export const CREATE_EXISTING_ERROR =
@@ -46,6 +46,7 @@ export type FlowRoot = "found" | "chooser" | "broken";
 export type CommitVia =
 	| "found"
 	| "picker"
+	| "epub-folder"
 	| "open-instead"
 	| "retry"
 	| "cloud-warn";
@@ -137,6 +138,7 @@ export type FlowEffect =
 	| { kind: "create-library"; path: string }
 	/** Settings commit: `createLibrary(path)` + `setActiveLibrary(id)`. */
 	| { kind: "commit-library"; path: string }
+	| { kind: "commit-epub-folder"; path: string }
 	| { kind: "revalidate"; path: string }
 	/** Retry succeeded on the already-configured library: restart a failed
 	 * store initialization (settings don't change, so nothing else would). */
@@ -151,6 +153,7 @@ export type FlowEvent =
 	| { type: "ADOPT_PICK_CANCELLED" }
 	| { type: "VALIDATION_SLOW" }
 	| { type: "VALIDATED"; valid: boolean }
+	| { type: "EPUB_FOLDER_VALIDATED" }
 	| { type: "CROSS_CREATE_HERE" }
 	| { type: "DEFAULT_PATH_LOADED"; path: string }
 	| { type: "CHANGE_CREATE_TARGET" }
@@ -459,6 +462,23 @@ export const transition = (
 			switch (event.type) {
 				case "VALIDATION_SLOW":
 					return to(snapshot, { ...step, slow: true });
+				case "EPUB_FOLDER_VALIDATED":
+					return {
+						snapshot: {
+							...snapshot,
+							committed: true,
+							step: {
+								id: "opening",
+								root: step.root,
+								path: step.path,
+								via: "epub-folder",
+								provider: null,
+								phase: "grace",
+								stage: 0,
+							},
+						},
+						effects: [{ kind: "commit-epub-folder", path: step.path }],
+					};
 				case "VALIDATED":
 					if (event.valid) {
 						return to(
@@ -659,10 +679,10 @@ export const transition = (
 					if (step.phase !== "grace") return same(snapshot);
 					return to(snapshot, { ...step, phase: "staged" });
 				case "OPEN_READY":
-					if (event.books === 0) {
+					if (event.books === 0 || step.via === "epub-folder") {
 						return to(snapshot, {
 							id: "done",
-							landing: "empty",
+							landing: event.books === 0 ? "empty" : "grid",
 							path: step.path,
 						});
 					}

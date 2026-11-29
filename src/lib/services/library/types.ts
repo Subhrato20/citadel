@@ -138,6 +138,8 @@ export const isLocalImports = (
 export interface Library {
 	readonly readOnly: boolean;
 	readonly bookDeletion: TBookDeletion;
+	/** Updates a live folder's snapshot; true when the books or their files changed. */
+	refreshFolder?(): Promise<boolean>;
 	/**
 	 * Present when new books can be added to this library by review: a
 	 * server library opened for writing takes uploads, and a desktop library
@@ -261,9 +263,11 @@ export interface RemoteConnectionOptions {
 	url: string;
 }
 
-export type Options = {
-	libraryType: "calibre";
-} & (LocalConnectionOptions | RemoteConnectionOptions);
+export type LocalLibraryType = "calibre" | "epub-folder";
+
+export type Options =
+	| (LocalConnectionOptions & { libraryType: LocalLibraryType })
+	| (RemoteConnectionOptions & { libraryType: "calibre" });
 
 /** A metadata result's cover ID expired; search again for a fresh one. */
 export class CoverExpiredError extends Error {

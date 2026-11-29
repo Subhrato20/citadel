@@ -69,6 +69,22 @@ impl CitadelState {
         result
     }
 
+    pub fn clear_calibre_library(&self) {
+        let _switch = self
+            .inner
+            .library_switch
+            .lock()
+            .expect("Library switch mutex poisoned");
+        let mut library = self.inner.library.lock().expect("Library mutex poisoned");
+        let mut path = self
+            .inner
+            .current_library_path
+            .lock()
+            .expect("Library path mutex poisoned");
+        *library = None;
+        *path = None;
+    }
+
     /// Execute a function with mutable access to the library
     pub fn with_library<F, R>(&self, f: F) -> Result<R, String>
     where

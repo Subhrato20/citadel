@@ -11,6 +11,7 @@ import { createErrorCodeFor } from "@/lib/first-run/machine";
 import { useLibrarySelection } from "@/lib/hooks/use-library-selection";
 import { usePlatform } from "@/lib/platform/context";
 import { libraryCatalog } from "@/lib/services/library-catalog";
+import { addEpubFolder, setActiveLibrary } from "@/stores/settings/actions";
 
 export const PICK_FOLDER_TITLE = "Choose a folder for your library";
 
@@ -85,6 +86,17 @@ export const useAddLibraryFlow = (): AddLibraryFlow => {
 					}
 					case "adopt":
 						await adopt(effect.path);
+						return;
+					case "open-epub-folder":
+						if (!(await libraryCatalog.isValid(effect.path, "epub-folder"))) {
+							send({
+								type: "FAILED",
+								message: "Citadel couldn’t read that EPUB folder.",
+							});
+							return;
+						}
+						await setActiveLibrary(await addEpubFolder(effect.path));
+						send({ type: "SUCCEEDED" });
 						return;
 					case "create": {
 						try {

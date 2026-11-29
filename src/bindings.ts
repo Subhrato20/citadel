@@ -96,6 +96,22 @@ async clbQueryInspectLibraryFolder(path: string) : Promise<Result<LibraryFolderC
     else return { status: "error", error: e  as any };
 }
 },
+async clbQueryEpubFolder(path: string) : Promise<Result<FolderEpub[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clb_query_epub_folder", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async clbCmdOpenEpubFolder(path: string) : Promise<Result<FolderEpub[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clb_cmd_open_epub_folder", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async clbQueryLibraries() : Promise<Result<LibraryEntry[], string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("clb_query_libraries") };
@@ -841,6 +857,7 @@ export type DetectionSource =
  * What a user sees of a key after creating it: never the secret.
  */
 export type DeviceKey = { id: string; name: string; createdAt: number; lastUsedAt: number | null }
+export type FolderEpub = { path: string; name: string; title: string; authorNames: string[]; publisher: string | null; language: string | null; tags: string[]; modifiedAt: string | null; coverUrl: string | null; revision: string }
 export type GenreCandidate = { name: string; 
 /**
  * Stable provider field identity, such as `hardcover:genre` or

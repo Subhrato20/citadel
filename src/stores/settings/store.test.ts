@@ -137,6 +137,35 @@ const filter: SmartShelfFilter = {
 	hideRead: false,
 };
 
+describe("EPUB folder settings", () => {
+	it("remembers the selected folder without adding a Calibre registry entry", async () => {
+		const manager = createFakeSettingsManager();
+		const first = await importStore(manager);
+		const id = await first.getState().addEpubFolder("/books/EPUBs");
+		expect(await first.getState().addEpubFolder("/books/EPUBs")).toBe(id);
+		await first.getState().setActiveLibrary(id);
+
+		const restarted = await importStore(manager);
+		expect(restarted.getState().getActiveLibrary()).toMatchObject({
+			isSome: true,
+			value: {
+				id,
+				absolutePath: "/books/EPUBs",
+				displayName: "EPUBs",
+				kind: "epub-folder",
+			},
+		});
+		await restarted.getState().renameLibrary(id, "My EPUBs");
+		expect(await manager.get("epubFolders")).toMatchObject([
+			{ id, displayName: "My EPUBs" },
+		]);
+		await restarted.getState().removeLibrary(id);
+		expect(await manager.get("epubFolders")).toEqual([]);
+		expect(restarted.getState().activeLibraryId).toBe("");
+		expect(registry.libraries).toEqual([]);
+	});
+});
+
 describe("useSettings smart shelves", () => {
 	it("init hydrates smartShelves with the built-in Unread shelf", async () => {
 		const useSettings = await importStore(createFakeSettingsManager());

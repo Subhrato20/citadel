@@ -51,11 +51,14 @@ export const useLibrarySelection = (): LibrarySelection => {
 			const library = libraries.find((entry) => entry.id === id);
 			if (!library) return;
 			try {
-				const valid = await libraryCatalog.isValid(library.absolutePath);
+				const valid = await libraryCatalog.isValid(
+					library.absolutePath,
+					library.kind,
+				);
 				if (!valid) {
 					toast.show({
 						id: INVALID_LIBRARY_TOAST_ID,
-						title: "Not a Calibre library",
+						title: "Couldn't open this library",
 						message: ADOPT_INVALID_ERROR,
 					});
 					return;

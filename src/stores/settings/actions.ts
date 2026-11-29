@@ -14,6 +14,10 @@ export const createLibrary = (absolutePath: string): Promise<string> => {
 	return useSettings.getState().createLibrary(absolutePath);
 };
 
+export const addEpubFolder = (absolutePath: string): Promise<string> => {
+	return useSettings.getState().addEpubFolder(absolutePath);
+};
+
 export const renameLibrary = (
 	id: string,
 	displayName: string,

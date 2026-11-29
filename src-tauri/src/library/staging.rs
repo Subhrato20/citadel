@@ -81,7 +81,7 @@ fn unavailable(error: impl ToString) -> LibraryError {
 }
 
 /// A JPEG preview of an embedded cover, decoded within limits.
-fn cover_preview(cover: Vec<u8>) -> Option<Vec<u8>> {
+pub(super) fn cover_preview(cover: Vec<u8>) -> Option<Vec<u8>> {
     let mut reader = ImageReader::new(Cursor::new(cover))
         .with_guessed_format()
         .ok()?;

@@ -154,6 +154,7 @@ export interface ChooserViewProps {
 	onAdopt: () => void;
 	onStartNew: () => void;
 	lede?: string;
+	adoptLabel?: string;
 	adoptDescription?: string;
 	createDescription?: string;
 	/** Choices offered ahead of the two general ones, such as libraries
@@ -166,6 +167,7 @@ export const ChooserView = ({
 	onAdopt,
 	onStartNew,
 	lede = "Citadel keeps your books in a Calibre‑compatible library.",
+	adoptLabel = "I have a Calibre library",
 	adoptDescription = "Open your existing library folder.",
 	createDescription = "Create an empty library at ~/Citadel.",
 	found,
@@ -194,7 +196,7 @@ export const ChooserView = ({
 					<FolderGlyph />
 				</span>
 				<span>
-					<span className={styles.choiceTitle}>I have a Calibre library</span>
+					<span className={styles.choiceTitle}>{adoptLabel}</span>
 					<br />
 					<span className={styles.choiceDesc}>{adoptDescription}</span>
 				</span>

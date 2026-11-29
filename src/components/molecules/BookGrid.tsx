@@ -28,7 +28,7 @@ import {
 	type BookActions,
 	useBookInteractions,
 } from "@/lib/hooks/use-book-interactions";
-import { useCoverThumbsMap } from "@/stores/library/store";
+import { useCoverThumbsMap, useLibraryStore } from "@/stores/library/store";
 import type { LibraryBookView } from "@/stores/library-view/store";
 import { BookCover, COVER_SHELF_HEIGHT } from "../atoms/BookCover";
 import classes from "./BookGrid.module.css";
@@ -113,6 +113,9 @@ export const BookGrid = ({
 	onVisibleRangeChange,
 }: BookGridProps) => {
 	const listView = view === "list";
+	const placeholderArtwork = useLibraryStore(
+		(state) => state.library?.refreshFolder === undefined,
+	);
 	const interactionProps = useBookInteractions(bookActions);
 	const wrapperRef = useRef<HTMLDivElement>(null);
 	// The top row's first book, noted just before the columns change, so the
@@ -299,6 +302,7 @@ export const BookGrid = ({
 										book={book}
 										index={start}
 										thumb={coverThumbs.get(book.id)}
+										placeholderArtwork={placeholderArtwork}
 										selected={isSelected(book.id, start)}
 										interactions={interactionProps(book, start)}
 										menuOpen={menuBookId === book.id}
@@ -357,6 +361,7 @@ export const BookGrid = ({
 									>
 										<BookCover
 											{...bookCoverProps(book, coverThumbs.get(book.id))}
+											placeholderArtwork={placeholderArtwork}
 											{...interactionProps(book, index)}
 											selected={selected}
 										/>
@@ -375,6 +380,7 @@ interface BookListRowProps {
 	book: LibraryBook;
 	index: number;
 	thumb: CoverThumbnail | undefined;
+	placeholderArtwork: boolean;
 	selected: boolean;
 	interactions: HTMLAttributes<HTMLDivElement>;
 	menuOpen: boolean;
@@ -385,6 +391,7 @@ const BookListRow = ({
 	book,
 	index,
 	thumb,
+	placeholderArtwork,
 	selected,
 	interactions,
 	menuOpen,
@@ -406,6 +413,7 @@ const BookListRow = ({
 			<div className={classes.listCover} aria-hidden="true">
 				<BookCover
 					{...bookCoverProps(book, thumb)}
+					placeholderArtwork={placeholderArtwork}
 					alt=""
 					maxHeight={LIST_COVER_HEIGHT}
 				/>

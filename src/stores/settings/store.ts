@@ -1,10 +1,12 @@
 import { create } from "zustand";
 import type { MetadataProvider } from "@/bindings";
 import type { Option } from "@/lib/option";
+import { folderName } from "@/lib/add-library/flow";
 import { none, some } from "@/lib/option";
 import { migrateSettings } from "@/lib/platform/settings/migrate";
 import {
 	defaultSettings,
+	type EpubFolderPath,
 	type LibraryPath,
 	type ProviderConfig,
 	type SettingsKey,
@@ -34,6 +36,7 @@ interface SettingsStore extends SettingsSchema {
 	setActiveLibrary: (libraryId: string) => Promise<void>;
 	setSharing: (sharing: SharingSettings) => Promise<void>;
 	createLibrary: (absolutePath: string) => Promise<string>;
+	addEpubFolder: (absolutePath: string) => Promise<string>;
 	renameLibrary: (id: string, displayName: string) => Promise<void>;
 	/** Forgets a library; clears the active library if it was this one. */
 	removeLibrary: (id: string) => Promise<void>;
@@ -71,6 +74,14 @@ const upsertLibrary = (libraries: LibraryPath[], library: LibraryPath) =>
 				existing.id === library.id ? library : existing,
 			)
 		: [...libraries, library];
+
+const withEpubFolders = (
+	libraryPaths: LibraryPath[],
+	epubFolders: EpubFolderPath[],
+): LibraryPath[] => [
+	...libraryPaths.filter((entry) => entry.kind !== "epub-folder"),
+	...epubFolders,
+];
 
 /**
  * The library list lives in citadel.db (ADR 0009). A list still in
@@ -130,6 +141,31 @@ const persistSetting = async <K extends SettingsKey>(
 	await settingsManager.set(key, value);
 };
 
+const epubFolderSettings = (
+	libraryPaths: LibraryPath[],
+	epubFolders: EpubFolderPath[],
+) => ({
+	epubFolders,
+	libraryPaths: withEpubFolders(libraryPaths, epubFolders),
+});
+
+const saveEpubFolders = async (
+	set: (partial: Partial<SettingsStore>) => void,
+	get: () => SettingsStore,
+	epubFolders: EpubFolderPath[],
+) => {
+	const { settingsManager, epubFolders: previous, libraryPaths } = get();
+	if (!settingsManager) throw new Error("Settings manager not initialized");
+	set(epubFolderSettings(libraryPaths, epubFolders));
+	try {
+		await settingsManager.set("epubFolders", epubFolders);
+	} catch (error) {
+		if (get().epubFolders === epubFolders)
+			set(epubFolderSettings(get().libraryPaths, previous));
+		throw error;
+	}
+};
+
 export const useSettings = create<SettingsStore>((set, get) => ({
 	...defaultSettings,
 	hydrated: false,
@@ -157,7 +193,15 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 					return { libraryPaths: [], droppedLibraries: [] };
 				},
 			);
-			set({ ...migrated, ...libraries, hydrated: true });
+			set({
+				...migrated,
+				...libraries,
+				libraryPaths: withEpubFolders(
+					libraries.libraryPaths,
+					migrated.epubFolders,
+				),
+				hydrated: true,
+			});
 			if (
 				migrated.settingsSchemaVersion !== initialSettings.settingsSchemaVersion
 			) {
@@ -178,9 +222,17 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 				// The library list is citadel.db's; settings.json only ever
 				// holds the emptied legacy key.
 				if (key === "libraryPaths" || Object.is(get()[key], value)) return;
+				if (key === "epubFolders") {
+					set(
+						epubFolderSettings(get().libraryPaths, value as EpubFolderPath[]),
+					);
+					return;
+				}
 				set({ [key]: value } as Partial<SettingsStore>);
 			});
-			void libraryCatalog.onChange((libraryPaths) => set({ libraryPaths }));
+			void libraryCatalog.onChange((libraryPaths) =>
+				set({ libraryPaths: withEpubFolders(libraryPaths, get().epubFolders) }),
+			);
 		} catch (e) {
 			console.error("Failed to initialize settings:", e);
 		}
@@ -212,6 +264,22 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 		return library.id;
 	},
 
+	addEpubFolder: async (absolutePath) => {
+		const { epubFolders } = get();
+		const existing = epubFolders.find(
+			(entry) => entry.absolutePath === absolutePath,
+		);
+		if (existing) return existing.id;
+		const folder: EpubFolderPath = {
+			id: crypto.randomUUID(),
+			displayName: folderName(absolutePath),
+			absolutePath,
+			kind: "epub-folder",
+		};
+		await saveEpubFolders(set, get, [...epubFolders, folder]);
+		return folder.id;
+	},
+
 	renameLibrary: async (id, displayName) => {
 		const target = get().libraryPaths.find((library) => library.id === id);
 		if (!target) {
@@ -223,16 +291,35 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 			throw new Error("Library name cannot be empty");
 		}
 		if (trimmed === target.displayName) return;
+		if (target.kind === "epub-folder") {
+			await saveEpubFolders(
+				set,
+				get,
+				get().epubFolders.map((entry) =>
+					entry.id === id ? { ...entry, displayName: trimmed } : entry,
+				),
+			);
+			return;
+		}
 
 		const library = await libraryCatalog.rename(id, trimmed);
 		set({ libraryPaths: upsertLibrary(get().libraryPaths, library) });
 	},
 
 	removeLibrary: async (id) => {
-		await libraryCatalog.remove(id);
-		set({
-			libraryPaths: get().libraryPaths.filter((library) => library.id !== id),
-		});
+		const { epubFolders } = get();
+		if (epubFolders.some((entry) => entry.id === id)) {
+			await saveEpubFolders(
+				set,
+				get,
+				epubFolders.filter((entry) => entry.id !== id),
+			);
+		} else {
+			await libraryCatalog.remove(id);
+			set({
+				libraryPaths: get().libraryPaths.filter((library) => library.id !== id),
+			});
+		}
 		if (get().activeLibraryId === id) {
 			await persistSetting(set, get, "activeLibraryId", "");
 		}
