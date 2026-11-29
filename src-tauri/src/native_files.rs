@@ -371,6 +371,12 @@ async fn preview(_app: &AppHandle, _path: String) -> Result<(), String> {
     Err("Quick Look is only available on macOS.".to_string())
 }
 
+#[tauri::command]
+#[specta::specta]
+pub async fn clb_query_book_file_available(path: String) -> bool {
+    std::path::Path::new(&path).is_file()
+}
+
 /// Shows a file in the system Quick Look panel (macOS). Asked again for the
 /// file it is showing, it closes the panel; for another file, it switches.
 /// Where the panel fails, the file opens in its default app instead.

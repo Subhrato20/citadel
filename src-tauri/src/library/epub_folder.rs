@@ -9,8 +9,9 @@ use std::{
 
 use chrono::{DateTime, Utc};
 use citadel_core::path_to_asset_url;
+use diesel::{prelude::*, sql_query, sql_types::Text};
 use libcalibre::book_file;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::Manager;
 
 use crate::state::CitadelState;
@@ -19,7 +20,7 @@ use super::staging::cover_preview;
 
 pub const COVER_DIR: &str = "epub-folder-covers";
 
-#[derive(Clone, Serialize, specta::Type)]
+#[derive(Clone, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct FolderEpub {
     path: String,
@@ -35,6 +36,7 @@ pub struct FolderEpub {
     revision: String,
 }
 
+#[derive(Clone, Serialize, Deserialize)]
 struct CachedEpub {
     book: FolderEpub,
     cover: Option<PathBuf>,
@@ -49,7 +51,6 @@ pub struct EpubFolderIndex {
 
 impl EpubFolderIndex {
     pub fn new(cover_dir: PathBuf) -> Self {
-        let _ = fs::remove_dir_all(&cover_dir);
         Self {
             cover_dir,
             folders: Mutex::new(HashMap::new()),
@@ -63,29 +64,73 @@ impl EpubFolderIndex {
                 "Choose a folder by its absolute path",
             ));
         }
-        if !fs::symlink_metadata(root)?.is_dir() {
-            return Err(io::Error::new(
-                io::ErrorKind::NotADirectory,
-                "The selected path isn't a folder",
-            ));
-        }
         let mut folders = self
             .folders
             .lock()
             .map_err(|_| io::Error::other("Folder index is unavailable"))?;
-        let files = epub_files(root)?;
-        let cached = folders.entry(root.to_owned()).or_default();
+        let key = root
+            .to_str()
+            .ok_or_else(|| io::Error::other("Unsupported folder path"))?;
+        fs::create_dir_all(&self.cover_dir)?;
+        let db_path = self.cover_dir.with_extension("sqlite");
+        let mut db = SqliteConnection::establish(
+            db_path
+                .to_str()
+                .ok_or_else(|| io::Error::other("Unsupported catalog path"))?,
+        )
+        .map_err(io::Error::other)?;
+        sql_query("CREATE TABLE IF NOT EXISTS folder_catalog (root TEXT PRIMARY KEY, snapshot TEXT NOT NULL)")
+            .execute(&mut db).map_err(io::Error::other)?;
+        if !folders.contains_key(root) {
+            #[derive(QueryableByName)]
+            struct Snapshot {
+                #[diesel(sql_type = Text)]
+                snapshot: String,
+            }
+            if let Some(row) = sql_query("SELECT snapshot FROM folder_catalog WHERE root = ?")
+                .bind::<Text, _>(key)
+                .get_result::<Snapshot>(&mut db)
+                .optional()
+                .map_err(io::Error::other)?
+            {
+                folders.insert(root.to_owned(), serde_json::from_str(&row.snapshot)?);
+            }
+        }
+        let cached = folders.get(root);
+        let files = fs::symlink_metadata(root).and_then(|meta| {
+            if !meta.is_dir() {
+                return Err(io::Error::new(
+                    io::ErrorKind::NotADirectory,
+                    "The selected path isn't a folder",
+                ));
+            }
+            let files = epub_files(root)?;
+            fs::metadata(root)?;
+            Ok(files)
+        });
+        let files = match (files, cached) {
+            (Err(_), Some(cached)) => {
+                let mut books: Vec<_> = cached.values().map(|e| e.book.clone()).collect();
+                books.sort_by(|a, b| a.path.cmp(&b.path));
+                return Ok(books);
+            }
+            (result, _) => result?,
+        };
         let mut retained = HashMap::with_capacity(files.len());
         let mut books = Vec::with_capacity(files.len());
+        let mut changed = cached.is_none_or(|old| old.len() != files.len());
         for (path, metadata) in files {
             let revision = revision(&metadata);
-            let previous = cached.remove(&path);
+            let previous = cached.and_then(|old| old.get(&path));
             let entry = match previous {
-                Some(entry) if entry.book.revision == revision => Some(entry),
-                previous => {
-                    if let Some(old) = previous {
-                        remove_cover(old);
-                    }
+                Some(entry)
+                    if entry.book.revision == revision
+                        && entry.cover.as_ref().is_none_or(|p| p.is_file()) =>
+                {
+                    Some(entry.clone())
+                }
+                _ => {
+                    changed = true;
                     self.read_book(&path, &metadata, revision)
                 }
             };
@@ -94,10 +139,28 @@ impl EpubFolderIndex {
                 retained.insert(path, entry);
             }
         }
-        for (_, removed) in cached.drain() {
-            remove_cover(removed);
+        if changed {
+            // A disappearing drive must never replace the last complete snapshot.
+            if let Err(error) = fs::metadata(root) {
+                if let Some(cached) = cached {
+                    return Ok(cached.values().map(|e| e.book.clone()).collect());
+                }
+                return Err(error);
+            }
+            sql_query("INSERT INTO folder_catalog(root,snapshot) VALUES (?,?) ON CONFLICT(root) DO UPDATE SET snapshot=excluded.snapshot")
+                .bind::<Text,_>(key).bind::<Text,_>(serde_json::to_string(&retained)?)
+                .execute(&mut db).map_err(io::Error::other)?;
+            if let Some(old) = folders.insert(root.to_owned(), retained) {
+                for (path, entry) in old {
+                    if folders[root]
+                        .get(&path)
+                        .is_none_or(|new| new.cover != entry.cover)
+                    {
+                        remove_cover(entry);
+                    }
+                }
+            }
         }
-        *cached = retained;
         Ok(books)
     }
 
@@ -332,6 +395,40 @@ mod tests {
         let remaining = index.scan(folder.path()).unwrap();
         assert_eq!(remaining.len(), 1);
         assert_eq!(remaining[0].path, second.to_str().unwrap());
+    }
+
+    #[test]
+    fn offline_restart_keeps_catalog_and_cover_until_reconnect() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("books");
+        let away = temp.path().join("unmounted");
+        let covers = temp.path().join("covers");
+        fs::create_dir(&root).unwrap();
+        fs::write(
+            root.join("First.epub"),
+            include_bytes!("../../tests/fixtures/offline-cover.epub"),
+        )
+        .unwrap();
+        let index = EpubFolderIndex::new(covers.clone());
+        let first = index.scan(&root).unwrap().pop().unwrap();
+        assert!(first.cover_url.is_some());
+        let preview = fs::read_dir(&covers)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let bytes = fs::read(&preview).unwrap();
+        drop(index);
+        fs::rename(&root, &away).unwrap();
+        let reopened = EpubFolderIndex::new(covers);
+        let offline = reopened.scan(&root).unwrap().pop().unwrap();
+        assert_eq!(offline.path, first.path);
+        assert_eq!(offline.cover_url, first.cover_url);
+        assert_eq!(fs::read(&preview).unwrap(), bytes);
+        fs::rename(&away, &root).unwrap();
+        fs::remove_file(root.join("First.epub")).unwrap();
+        assert!(reopened.scan(&root).unwrap().is_empty());
     }
 
     #[test]
