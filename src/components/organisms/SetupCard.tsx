@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FluentLibraryFilled } from "@/components/icons/FluentLibraryFilled";
+import spectreLogo from "@/assets/spectre.png";
 import { Button, Spinner } from "@/components/ui";
 import { REVEAL_ANIMATE_MIN } from "@/lib/first-run/machine";
 import styles from "./FirstRunFlow.module.css";
@@ -23,7 +23,7 @@ export const plural = (n: number, word: string) =>
 /* ------------------------------- icons -------------------------------- */
 
 export const ShelfMark = () => (
-	<FluentLibraryFilled width={28} height={28} aria-hidden="true" />
+	<img src={spectreLogo} width={28} height={28} alt="" />
 );
 
 export const GlobeGlyph = () => (
@@ -166,7 +166,7 @@ export const ChooserView = ({
 	disabled,
 	onAdopt,
 	onStartNew,
-	lede = "Citadel keeps your books in a Calibre‑compatible library.",
+	lede = "Spectre keeps your books in a Calibre‑compatible library.",
 	adoptLabel = "I have a Calibre library",
 	adoptDescription = "Open your existing library folder.",
 	createDescription = "Create an empty library at ~/Citadel.",

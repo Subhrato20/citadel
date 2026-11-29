@@ -102,11 +102,11 @@ describe("browser library catalog", () => {
 
 	it("propagates a sign-in failure without returning a library", async () => {
 		const fetch = vi.fn(async () =>
-			json({ code: "unauthorized", message: "Sign in to Citadel" }, 401),
+			json({ code: "unauthorized", message: "Sign in to Spectre" }, 401),
 		);
 		vi.stubGlobal("fetch", fetch);
 		await expect(webLibraryCatalog.open(remote())).rejects.toThrow(
-			"Sign in to Citadel",
+			"Sign in to Spectre",
 		);
 		expect(fetch).toHaveBeenCalledOnce();
 	});

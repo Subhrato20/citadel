@@ -1,11 +1,11 @@
 {
-  "productName": "Citadel Dev",
+  "productName": "Spectre Dev",
   "identifier": "software.everydaythings.citadel.dev",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Citadel Dev",
+        "title": "Spectre Dev",
         "width": 1200,
         "height": 800,
         "minWidth": 640,

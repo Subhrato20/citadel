@@ -28,7 +28,7 @@ const failure = (
 ): Error =>
 	response.status === MISDIRECTED
 		? new WrongAddressError(
-				error?.message ?? "Citadel isn't set up for this address.",
+				error?.message ?? "Spectre isn't set up for this address.",
 			)
 		: new Error(error?.message ?? `${fallback} (${response.status})`);
 
@@ -58,7 +58,7 @@ export const createBrowserSession = (origin: string): BrowserSession => {
 			const { data, error, response } = await client.GET("/api/session");
 			if (response.status === 401) return null;
 			if (error || !data)
-				throw failure(error, response, "Could not reach Citadel");
+				throw failure(error, response, "Could not reach Spectre");
 			return data;
 		},
 		signIn: async (username, password) => {
@@ -78,7 +78,7 @@ export const createBrowserSession = (origin: string): BrowserSession => {
 		setupStatus: async () => {
 			const { data, error, response } = await client.GET("/api/setup");
 			if (error || !data)
-				throw failure(error, response, "Could not reach Citadel");
+				throw failure(error, response, "Could not reach Spectre");
 			return data;
 		},
 		createAdministrator: async (setupCode, username, password) => {

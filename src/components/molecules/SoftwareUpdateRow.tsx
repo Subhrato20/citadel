@@ -81,7 +81,7 @@ const Control = ({
 				<ProgressBar
 					className={styles.progress}
 					value={control.value}
-					aria-label={`Downloading Citadel ${control.version}`}
+					aria-label={`Downloading Spectre ${control.version}`}
 				/>
 			);
 		case "restartNow":

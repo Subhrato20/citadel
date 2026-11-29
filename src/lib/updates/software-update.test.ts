@@ -28,11 +28,11 @@ const server = (status: SoftwareUpdateStatus): SoftwareUpdateState => ({
 describe("softwareUpdateRowView", () => {
 	it("names the current version until a check finds something", () => {
 		expect(softwareUpdateRowView(state({ kind: "idle" }))).toEqual({
-			label: "Citadel 0.7.1",
+			label: "Spectre 0.7.1",
 			controls: [{ kind: "check", checking: false }],
 		});
 		expect(softwareUpdateRowView(state({ kind: "upToDate" })).label).toBe(
-			"Citadel 0.7.1 is up to date",
+			"Spectre 0.7.1 is up to date",
 		);
 	});
 
@@ -88,7 +88,7 @@ describe("softwareUpdateRowView", () => {
 describe("softwareUpdateRowView for a server", () => {
 	it("shows readers only the version", () => {
 		expect(softwareUpdateRowView(server({ kind: "idle" }))).toEqual({
-			label: "Citadel 0.7.1",
+			label: "Spectre 0.7.1",
 			controls: [],
 		});
 	});
@@ -103,7 +103,7 @@ describe("softwareUpdateRowView for a server", () => {
 				}),
 			),
 		).toEqual({
-			label: "Citadel 0.8.0 is available",
+			label: "Spectre 0.8.0 is available",
 			description: "This server runs 0.7.1.",
 			controls: [{ kind: "releaseNotes", url: "https://notes" }],
 		});
@@ -111,11 +111,11 @@ describe("softwareUpdateRowView for a server", () => {
 
 	it("says why nothing is offered, and never offers to install", () => {
 		expect(softwareUpdateRowView(server({ kind: "upToDate" }))).toEqual({
-			label: "Citadel 0.7.1 is up to date",
+			label: "Spectre 0.7.1 is up to date",
 			controls: [],
 		});
 		expect(softwareUpdateRowView(server({ kind: "checking" }))).toEqual({
-			label: "Citadel 0.7.1",
+			label: "Spectre 0.7.1",
 			description: "Checking for updates…",
 			controls: [],
 		});

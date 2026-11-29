@@ -325,13 +325,13 @@ describe("web setup machine", () => {
 				"adopt",
 				inspection({
 					status: "reserved",
-					message: "/x is reserved for Citadel's own files",
+					message: "/x is reserved for Spectre's own files",
 				}),
 				false,
 			),
 		).toEqual({
 			kind: "error",
-			message: "/x is reserved for Citadel's own files",
+			message: "/x is reserved for Spectre's own files",
 		});
 		expect(verdict("adopt", library({ supported: false }), false).kind).toBe(
 			"error",

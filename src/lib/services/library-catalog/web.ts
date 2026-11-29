@@ -76,12 +76,12 @@ export const webLibraryCatalog: LibraryCatalog = {
 			url.username ||
 			url.password
 		)
-			throw new Error("Invalid Citadel server URL");
+			throw new Error("Invalid Spectre server URL");
 		const client = createCitadelHttpClient(clientOptions(url.origin));
 		const { data, error, response } = await client.GET("/api/library");
 		if (error || !response.ok || !data)
 			throw new Error(
-				error?.message ?? `Could not connect to Citadel (${response.status})`,
+				error?.message ?? `Could not connect to Spectre (${response.status})`,
 			);
 		return createHttpLibrary(clientOptions(url.origin), {
 			writable: data.canEdit,

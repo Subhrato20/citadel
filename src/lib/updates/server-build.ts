@@ -41,7 +41,7 @@ export const reportServerBuild = (build: string | null): void => {
 	if (!next.announce) return;
 	toast.show({
 		id: "server-updated",
-		title: "Citadel was updated",
+		title: "Spectre was updated",
 		message: "Reload to get the latest version.",
 		duration: Number.POSITIVE_INFINITY,
 		action: { label: "Reload", onSelect: () => window.location.reload() },

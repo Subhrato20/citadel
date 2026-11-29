@@ -90,7 +90,7 @@ describe("Web server service", () => {
 				{
 					name: "database",
 					status: "failing",
-					detail: "citadel.db was updated by a newer version of Citadel",
+					detail: "citadel.db was updated by a newer version of Spectre",
 				},
 			],
 		};

@@ -27,7 +27,7 @@ export const UPGRADE_PROMPT =
 	"Upgrade this library to Calibre's current format? A backup is kept.";
 export const READ_ONLY_PROMPT = "Read-only";
 export const READ_ONLY_DESCRIPTION =
-	"For a library you keep managing in Calibre on another computer. Citadel won't change it, so adding and editing books is off.";
+	"For a library you keep managing in Calibre on another computer. Spectre won't change it, so adding and editing books is off.";
 
 const NOTHING_FOUND: FoundLibraries = { libraries: [], createIn: [] };
 

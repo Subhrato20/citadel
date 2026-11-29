@@ -34,7 +34,7 @@ export const NewerVersion: Story = {
 		problem: problem({
 			kind: "newerVersion",
 			details:
-				"citadel.db was updated by a newer version of Citadel (migration 20261201000000). Update Citadel, or restore a citadel.db backup made by this version.",
+				"citadel.db was updated by a newer version of Spectre (migration 20261201000000). Update Spectre, or restore a citadel.db backup made by this version.",
 			backup: {
 				path: "/Users/reader/Library/Application Support/software.everydaythings.citadel/citadel.db.backup-20261028000000-1791820920",
 				createdAt: "2026-10-12T15:42:00Z",

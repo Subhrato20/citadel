@@ -17,7 +17,16 @@ export const createTauriFileOpener = (): FileOpenerAdapter => {
 		fileManagerName: fileManagerNameFor(os),
 		openPath: async (path) => {
 			if (/^https?:\/\//i.test(path)) await openUrl(path);
-			else await openPath(path);
+			else {
+				if (
+					/\.epub$/i.test(path) &&
+					!(await commands.clbQueryBookFileAvailable(path))
+				)
+					throw new Error(
+						"This EPUB is unavailable. Reconnect the drive containing the book and try again.",
+					);
+				await openPath(path);
+			}
 		},
 		revealInFileManager: async (path) => {
 			await revealItemInDir(path);

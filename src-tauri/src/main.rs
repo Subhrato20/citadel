@@ -121,6 +121,7 @@ fn command_builder() -> Builder<tauri::Wry> {
             // The system's view of book files (CDL-90)
             native_files::clb_query_default_app,
             native_files::clb_query_file_icon,
+            native_files::clb_query_book_file_available,
             native_files::clb_cmd_quick_look,
         ])
 }
@@ -182,7 +183,7 @@ fn run_tauri_backend() -> std::io::Result<()> {
 
             let folder_covers = app
                 .path()
-                .app_cache_dir()?
+                .app_data_dir()?
                 .join(library::epub_folder::COVER_DIR);
             app.asset_protocol_scope()
                 .allow_directory(&folder_covers, false)?;

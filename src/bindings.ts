@@ -600,6 +600,9 @@ async clbQueryDefaultApp(path: string) : Promise<DefaultApp | null> {
 async clbQueryFileIcon(path: string) : Promise<string | null> {
     return await TAURI_INVOKE("clb_query_file_icon", { path });
 },
+async clbQueryBookFileAvailable(path: string) : Promise<boolean> {
+    return await TAURI_INVOKE("clb_query_book_file_available", { path });
+},
 /**
  * Shows a file in the system Quick Look panel (macOS). Asked again for the
  * file it is showing, it closes the panel; for another file, it switches.

@@ -22,7 +22,7 @@ export const SignInForm = ({ onSubmit, pending, error }: SignInFormProps) => {
 				<div className={styles.mark} aria-hidden="true">
 					<FluentLibraryFilled width={28} height={28} />
 				</div>
-				<h1 className={styles.title}>Sign in to Citadel</h1>
+				<h1 className={styles.title}>Sign in to Spectre</h1>
 				<TextInput
 					label="Username"
 					name="username"

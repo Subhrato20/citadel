@@ -28,7 +28,7 @@ export const AdministratorSetupForm = ({
 				<div className={styles.mark} aria-hidden="true">
 					<FluentLibraryFilled width={28} height={28} />
 				</div>
-				<h1 className={styles.title}>Set up Citadel</h1>
+				<h1 className={styles.title}>Set up Spectre</h1>
 				<TextInput
 					label="Setup code"
 					name="setupCode"

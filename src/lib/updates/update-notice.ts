@@ -24,4 +24,4 @@ export const displayVersion = (version: string): string =>
 	version.replace(/^(\d+\.\d+)\.0$/, "$1");
 
 export const updateNoticeTitle = (version: string): string =>
-	`Citadel ${displayVersion(version)} is ready`;
+	`Spectre ${displayVersion(version)} is ready`;

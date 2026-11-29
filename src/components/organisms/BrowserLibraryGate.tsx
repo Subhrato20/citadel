@@ -39,7 +39,7 @@ const readerNotice = (
 ): { title: string; message: string } => {
 	if (!setup.libraryConfigured)
 		return {
-			title: "Citadel isn’t set up yet",
+			title: "Spectre isn’t set up yet",
 			message:
 				"This server has no library yet. Ask the administrator to choose one.",
 		};
@@ -51,7 +51,7 @@ const readerNotice = (
 		};
 	return {
 		title: "No library to show",
-		message: `${session.user.username} doesn’t have access to this server’s library yet. Ask the person who runs Citadel to grant it.`,
+		message: `${session.user.username} doesn’t have access to this server’s library yet. Ask the person who runs Spectre to grant it.`,
 	};
 };
 
@@ -64,20 +64,20 @@ export const BrowserLibraryGate = ({ children }: { children: ReactNode }) => {
 			return <Loading />;
 		case "unreachable":
 			return (
-				<Notice title="Couldn’t reach Citadel" message={state.error}>
+				<Notice title="Couldn’t reach Spectre" message={state.error}>
 					<Button onClick={() => void refresh()}>Try again</Button>
 				</Notice>
 			);
 		case "unwell":
 			return (
-				<Notice title="Citadel needs attention" message={state.error}>
+				<Notice title="Spectre needs attention" message={state.error}>
 					<Button onClick={() => void refresh()}>Try again</Button>
 				</Notice>
 			);
 		case "wrongAddress":
 			return (
 				<Notice
-					title="Citadel isn’t set up for this address"
+					title="Spectre isn’t set up for this address"
 					message={state.error}
 				>
 					<Button onClick={() => void refresh()}>Try again</Button>
@@ -148,7 +148,7 @@ const SignedInLibrary = ({
 		return (
 			<Notice
 				title="Couldn’t open your library"
-				message={error?.message ?? "The Citadel server could not be reached."}
+				message={error?.message ?? "The Spectre server could not be reached."}
 			>
 				<Button
 					onClick={async () => {
