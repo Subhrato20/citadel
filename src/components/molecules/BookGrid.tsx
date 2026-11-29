@@ -12,6 +12,7 @@ import type { CoverThumbnail, LibraryBook } from "@/bindings";
 import { F7Ellipsis } from "@/components/icons/F7Ellipsis";
 import { IconButton, LoadingOverlay } from "@/components/ui";
 import { formatAuthorList } from "@/lib/authors";
+import { folderContributorCredits } from "@/lib/services/library/epub-folder";
 import { bookCoverProps } from "@/lib/covers/book-cover";
 import {
 	anchoredScrollOffset,
@@ -343,7 +344,9 @@ export const BookGrid = ({
 										</div>
 									);
 								const selected = isSelected(book.id, index);
-								const authors = formatAuthorList(book.author_list);
+								const authors =
+									folderContributorCredits(book) ??
+									formatAuthorList(book.author_list);
 								return (
 									// biome-ignore lint/a11y/useFocusableInteractive: focus remains on the listbox, which identifies its cursor via aria-activedescendant.
 									<div
@@ -421,7 +424,7 @@ const BookListRow = ({
 			<div className={classes.listText}>
 				<div className={classes.listTitle}>{book.title}</div>
 				<div className={classes.listAuthors}>
-					{formatAuthorList(book.author_list)}
+					{folderContributorCredits(book) ?? formatAuthorList(book.author_list)}
 				</div>
 			</div>
 		</div>

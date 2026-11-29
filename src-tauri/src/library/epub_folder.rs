@@ -26,6 +26,7 @@ pub struct FolderEpub {
     name: String,
     title: String,
     author_names: Vec<String>,
+    credits: Vec<(String, String)>,
     publisher: Option<String>,
     language: Option<String>,
     tags: Vec<String>,
@@ -120,8 +121,14 @@ impl EpubFolderIndex {
             .and_then(|book| book.title.clone())
             .or_else(|| path.file_stem()?.to_str().map(str::to_owned))
             .unwrap_or_else(|| name.clone());
-        let (author_names, publisher, language, tags) = match book {
-            Some(book) => (book.author_names, book.publisher, book.language, book.tags),
+        let credits = book_file::read_epub_credits(path);
+        let author_names = credits
+            .iter()
+            .filter(|(_, role)| role == "aut")
+            .map(|(name, _)| name.clone())
+            .collect();
+        let (publisher, language, tags) = match book {
+            Some(book) => (book.publisher, book.language, book.tags),
             None => Default::default(),
         };
         Some(CachedEpub {
@@ -130,6 +137,7 @@ impl EpubFolderIndex {
                 name,
                 title,
                 author_names,
+                credits,
                 publisher,
                 language,
                 tags,
@@ -161,9 +169,21 @@ fn epub_files(root: &Path) -> io::Result<Vec<(PathBuf, Metadata)>> {
         };
         for entry in entries {
             let entry = entry?;
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with('.') {
+                continue;
+            }
+
             let kind = entry.file_type()?;
             let path = entry.path();
             if kind.is_dir() {
+                if ["Cache", "Caches", "__MACOSX"]
+                    .iter()
+                    .any(|ignored| name.eq_ignore_ascii_case(ignored))
+                {
+                    continue;
+                }
                 if !libcalibre::is_library(&path) {
                     directories.push(path);
                 }
@@ -267,6 +287,26 @@ mod tests {
         assert_eq!(books[1].title, "Unknown");
         assert!(books[1].cover_url.is_none());
         assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 3);
+    }
+
+    #[test]
+    fn skips_macos_sidecars_and_cache_folders() {
+        let folder = tempfile::tempdir().unwrap();
+        let cache = tempfile::tempdir().unwrap();
+        let index = EpubFolderIndex::new(cache.path().join("covers"));
+        for name in [".cache", "Cache", "Caches", "__MACOSX", "Novels"] {
+            fs::create_dir(folder.path().join(name)).unwrap();
+            fs::write(folder.path().join(name).join("Book.epub"), "ebook").unwrap();
+        }
+        fs::write(folder.path().join("._Book.epub"), "AppleDouble").unwrap();
+
+        let books = index.scan(folder.path()).unwrap();
+        assert_eq!(books.len(), 1);
+        assert_eq!(
+            books[0].path,
+            folder.path().join("Novels/Book.epub").to_str().unwrap()
+        );
+        assert!(folder.path().join("._Book.epub").exists());
     }
 
     #[test]

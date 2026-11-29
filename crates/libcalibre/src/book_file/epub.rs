@@ -30,6 +30,46 @@ pub(super) fn read_metadata(path: &Path) -> Option<BookFileMetadata> {
     })
 }
 
+/// Reads contributor names with their EPUB role codes, in package order.
+pub fn read_epub_credits(path: &Path) -> Vec<(String, String)> {
+    let Ok(doc) = EpubDoc::new(path) else {
+        return Vec::new();
+    };
+    let mut credits = Vec::new();
+    for item in &doc.metadata {
+        if !matches!(item.property.as_str(), "creator" | "contributor") {
+            continue;
+        }
+        let Some(name) = non_empty(&item.value) else {
+            continue;
+        };
+        let mut roles = item
+            .refined
+            .iter()
+            .filter(|meta| meta.property == "role")
+            .peekable();
+        if roles.peek().is_none() && item.property == "creator" {
+            credits.push((name, "aut".into()));
+        } else {
+            for role in roles {
+                let code = role
+                    .value
+                    .trim()
+                    .rsplit(['/', '#', ':'])
+                    .next()
+                    .unwrap_or_default();
+                if matches!(code, "aut" | "trl" | "edt") {
+                    let credit = (name.clone(), code.to_owned());
+                    if !credits.contains(&credit) {
+                        credits.push(credit);
+                    }
+                }
+            }
+        }
+    }
+    credits
+}
+
 pub(super) fn cover_image_data(path: &Path) -> Option<Vec<u8>> {
     let doc = EpubDoc::new(path).ok()?;
     cover_from_doc(path, &doc)
@@ -123,6 +163,35 @@ mod tests {
         let path = dir.path().join("book.epub");
         epub.write(&path);
         path
+    }
+
+    #[test]
+    fn reads_named_authors_translators_and_editors() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = write(
+            &dir,
+            Epub {
+                opf_metadata: r##"<dc:identifier id="id">sample</dc:identifier><dc:title>The Stranger</dc:title>
+                    <dc:creator id="author">Albert Camus</dc:creator>
+                    <dc:contributor id="translator">Matthew Ward</dc:contributor>
+                    <dc:contributor id="editor">An Editor</dc:contributor>
+                    <dc:contributor id="producer">A Publisher</dc:contributor>
+                    <meta refines="#author" property="role">aut</meta>
+                    <meta refines="#translator" property="role">trl</meta>
+                    <meta refines="#editor" property="role">edt</meta>
+                    <meta refines="#producer" property="role">bkp</meta>"##,
+                manifest: "",
+                files: vec![],
+            },
+        );
+        assert_eq!(
+            read_epub_credits(&path),
+            vec![
+                ("Albert Camus".into(), "aut".into()),
+                ("Matthew Ward".into(), "trl".into()),
+                ("An Editor".into(), "edt".into()),
+            ]
+        );
     }
 
     #[test]
