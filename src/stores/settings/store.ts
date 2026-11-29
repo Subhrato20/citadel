@@ -6,6 +6,7 @@ import { migrateSettings } from "@/lib/platform/settings/migrate";
 import {
 	defaultSettings,
 	type LibraryPath,
+	type GoodreadsChallengeSettings,
 	type ProviderConfig,
 	type SettingsKey,
 	type SettingsManager,
@@ -33,6 +34,9 @@ interface SettingsStore extends SettingsSchema {
 	setHasCompletedFirstLaunch: (enabled: boolean) => Promise<void>;
 	setActiveLibrary: (libraryId: string) => Promise<void>;
 	setSharing: (sharing: SharingSettings) => Promise<void>;
+	setGoodreadsChallenge: (
+		challenge: GoodreadsChallengeSettings,
+	) => Promise<void>;
 	createLibrary: (absolutePath: string) => Promise<string>;
 	renameLibrary: (id: string, displayName: string) => Promise<void>;
 	/** Forgets a library; clears the active library if it was this one. */
@@ -204,6 +208,10 @@ export const useSettings = create<SettingsStore>((set, get) => ({
 
 	setActiveLibrary: async (libraryId) => {
 		await persistSetting(set, get, "activeLibraryId", libraryId);
+	},
+
+	setGoodreadsChallenge: async (challenge) => {
+		await persistSetting(set, get, "goodreadsChallenge", challenge);
 	},
 
 	createLibrary: async (absolutePath) => {
