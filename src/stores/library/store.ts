@@ -275,6 +275,7 @@ const settleWithMessage = async <T>(
 };
 
 export const useLibraryStore = create<LibraryStoreState>((set, get) => {
+	let confirmedOptions: Options | undefined;
 	/** Run a complete operation against one confirmed library; reject stale completions. */
 	const withActiveLibrary = async <T>(
 		operation: (library: Library, assertCurrent: () => void) => Promise<T>,
@@ -320,7 +321,7 @@ export const useLibraryStore = create<LibraryStoreState>((set, get) => {
 	const restoreBackend = (libraryPath: string): void => {
 		const token = ++shadowTokenCounter;
 		pendingRestore = token;
-		openBackend(localLibraryFromPath(libraryPath)).then(
+		openBackend(confirmedOptions ?? localLibraryFromPath(libraryPath)).then(
 			() => {
 				if (pendingRestore !== token) return;
 				pendingRestore = null;
@@ -766,6 +767,7 @@ export const useLibraryStore = create<LibraryStoreState>((set, get) => {
 					for (const thumb of seededThumbs.value ?? []) {
 						seededCoverThumbs.set(thumb.book_id, thumb);
 					}
+					confirmedOptions = options;
 					set({
 						library,
 						libraryState: LibraryState.ready,
@@ -834,6 +836,7 @@ export const useLibraryStore = create<LibraryStoreState>((set, get) => {
 			},
 
 			reset: () => {
+				confirmedOptions = undefined;
 				pendingSwitch = null;
 				pendingRestore = null;
 				requestedThumbIds.clear();

@@ -6,6 +6,7 @@ import { abbreviateHomePath, useHomeDir } from "@/lib/hooks/use-home-dir";
 import { useOpenSettings } from "@/lib/hooks/use-open-settings";
 import { usePlatform } from "@/lib/platform/context";
 import { useActiveLibraryPath } from "@/stores/settings/store";
+import { useLibraryStore } from "@/stores/library/store";
 import styles from "./EmptyState.module.css";
 
 export interface EmptyStateProps {
@@ -102,16 +103,21 @@ export const EmptyLibrary = () => {
 	const home = useHomeDir();
 	const libraryPath = useActiveLibraryPath();
 	const path = libraryPath.isSome ? libraryPath.value : null;
+	const fromFolder = useLibraryStore(
+		(state) => state.library?.refreshFolder !== undefined,
+	);
 
 	return (
 		<EmptyState
-			title="Your library is empty"
+			title={fromFolder ? "This folder has no EPUBs" : "Your library is empty"}
 			description={
-				path !== null
-					? `Books you add are copied into your library at ${abbreviateHomePath(path, home)}.`
-					: canAddBook
-						? "Add a book to this library, or switch to an existing Calibre library."
-						: "Switch to an existing Calibre library to get started."
+				fromFolder && path !== null
+					? `Put EPUBs in ${abbreviateHomePath(path, home)} and they’ll appear here automatically.`
+					: path !== null
+						? `Books you add are copied into your library at ${abbreviateHomePath(path, home)}.`
+						: canAddBook
+							? "Add a book to this library, or switch to an existing Calibre library."
+							: "Switch to an existing Calibre library to get started."
 			}
 		>
 			{canAddBook && (

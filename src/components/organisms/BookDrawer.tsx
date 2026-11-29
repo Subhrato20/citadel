@@ -96,6 +96,9 @@ export const BookDetailsDrawer = ({
 export const BookDrawer = ({ book, onClose }: BookDrawerProps) => {
 	const files = useBookFiles(book.file_list);
 	const thumb = useLibraryStore((state) => state.coverThumbs.get(book.id));
+	const placeholderArtwork = useLibraryStore(
+		(state) => state.library?.refreshFolder === undefined,
+	);
 	const colors = coverWash(thumb);
 	const bodyRef = useRef<HTMLDivElement>(null);
 	const drawerRef = useRef<HTMLElement>(null);
@@ -130,6 +133,7 @@ export const BookDrawer = ({ book, onClose }: BookDrawerProps) => {
 				<div className={styles.cover}>
 					<BookCover
 						{...bookCoverProps(book)}
+						placeholderArtwork={placeholderArtwork}
 						coverColors={thumb?.cover_colors}
 						finished={false}
 					/>

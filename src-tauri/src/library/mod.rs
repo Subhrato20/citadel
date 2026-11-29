@@ -3,6 +3,7 @@ use crate::state::CitadelState;
 use serde::Serialize;
 
 pub mod command;
+pub mod epub_folder;
 pub mod onboarding;
 pub mod query;
 pub mod registry;

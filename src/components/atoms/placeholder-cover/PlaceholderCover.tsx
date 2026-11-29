@@ -13,20 +13,24 @@ import { type MotifShape, motifCover } from "./cover-motif";
 const TitledArtwork = ({
 	title,
 	authors,
+	artwork,
 }: {
 	title: string;
 	authors: string;
+	artwork: boolean;
 }) => (
 	<>
-		<img
-			className={styles.painting}
-			alt="App-provided placeholder cover."
-			src={selectByStringHash(
-				[img1Url, img2Url, img3Url, img4Url, img5Url],
-				title,
-			)}
-		/>
-		<div className={styles.caption}>
+		{artwork && (
+			<img
+				className={styles.painting}
+				alt="App-provided placeholder cover."
+				src={selectByStringHash(
+					[img1Url, img2Url, img3Url, img4Url, img5Url],
+					title,
+				)}
+			/>
+		)}
+		<div className={artwork ? styles.caption : styles.plainCaption}>
 			<div className={styles.title}>{shortenToChars(title, 36)}</div>
 			<div className={styles.author}>{authors}</div>
 		</div>
@@ -63,13 +67,17 @@ export const PlaceholderCover = ({
 	title,
 	authors,
 	showTitle,
+	artwork = true,
 }: {
 	title: string;
 	authors: string;
 	showTitle: boolean;
+	artwork?: boolean;
 }) =>
 	!showTitle ? (
-		<GeometricArtwork title={title} />
+		artwork ? (
+			<GeometricArtwork title={title} />
+		) : null
 	) : (
-		<TitledArtwork title={title} authors={authors} />
+		<TitledArtwork title={title} authors={authors} artwork={artwork} />
 	);

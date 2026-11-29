@@ -8,6 +8,11 @@ import type {
 } from "@/bindings";
 import type { components } from "@/lib/api/schema.generated";
 import type { Library, Options } from "../library";
+import type { LocalLibraryType } from "../library/types";
+
+export type AddLibraryFolderContents =
+	| LibraryFolderContents
+	| { kind: "epubFolder" };
 
 /** The library a server serves, as its administrator sees it. */
 export type ServedLibrary = components["schemas"]["ServedLibraryInfo"];
@@ -44,11 +49,11 @@ export interface LibrarySetupOperations {
 export interface LibraryCatalog {
 	open(options: Options): Promise<Library>;
 	create(path: string): Promise<void>;
-	isValid(path: string): Promise<boolean>;
+	isValid(path: string, libraryType?: LocalLibraryType): Promise<boolean>;
 	detect(): Promise<DetectedLibrary | null>;
 	defaultNewPath(): Promise<string>;
 	/** What a folder picked for "Add Library…" holds; changes nothing. */
-	inspectFolder(path: string): Promise<LibraryFolderContents>;
+	inspectFolder(path: string): Promise<AddLibraryFolderContents>;
 	stats(path: string): Promise<LibraryStats>;
 	syncStatus(path: string): Promise<SyncStatus>;
 	/** Registered libraries, keyed by Calibre library UUID (ADR 0009). */

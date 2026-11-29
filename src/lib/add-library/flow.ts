@@ -1,5 +1,5 @@
-import type { LibraryFolderContents } from "@/bindings";
 import type { CreateErrorCode } from "@/lib/first-run/machine";
+import type { AddLibraryFolderContents } from "@/lib/services/library-catalog/types";
 
 /**
  * "Add Library…": one action for opening and creating. The user picks any
@@ -32,12 +32,13 @@ export type AddLibraryStep =
 export type AddLibraryEvent =
 	| { type: "START" }
 	| { type: "PICKED"; path: string | null }
-	| { type: "INSPECTED"; contents: LibraryFolderContents }
+	| { type: "INSPECTED"; contents: AddLibraryFolderContents }
 	| { type: "INSPECT_FAILED"; message: string }
 	| { type: "BOOK_COUNT"; libraryPath: string; count: number }
 	| { type: "NAME_CHANGED"; name: string }
 	| { type: "CONFIRM" }
 	| { type: "CREATE_INSTEAD" }
+	| { type: "SYNC_EPUB_FOLDER" }
 	| { type: "CHOOSE_ANOTHER" }
 	| { type: "CANCEL" }
 	| { type: "SUCCEEDED" }
@@ -48,6 +49,7 @@ export type AddLibraryEffect =
 	| { type: "inspect"; folder: string }
 	| { type: "count-books"; libraryPath: string }
 	| { type: "adopt"; path: string }
+	| { type: "open-epub-folder"; path: string }
 	| { type: "create"; path: string }
 	/** A failure with no dialog on screen to show it in. */
 	| { type: "notify-failure"; title: string; message: string };
@@ -62,6 +64,11 @@ const IDLE: AddLibraryStep = { id: "idle" };
 const stay = (step: AddLibraryStep): AddLibraryTransition => ({
 	step,
 	effects: [],
+});
+
+const openEpubFolder = (folder: string): AddLibraryTransition => ({
+	step: { id: "adding", folder },
+	effects: [{ type: "open-epub-folder", path: folder }],
 });
 
 /** The folder's own name, for titles like "Create a new library inside “Books”?" */
@@ -87,7 +94,7 @@ export const folderNameProblem = (name: string): string | null => {
 
 const stepForContents = (
 	folder: string,
-	contents: LibraryFolderContents,
+	contents: AddLibraryFolderContents,
 ): AddLibraryTransition => {
 	switch (contents.kind) {
 		case "library":
@@ -95,6 +102,8 @@ const stepForContents = (
 				step: { id: "adding", folder },
 				effects: [{ type: "adopt", path: folder }],
 			};
+		case "epubFolder":
+			return openEpubFolder(folder);
 		case "libraryInside":
 			return {
 				step: {
@@ -222,6 +231,12 @@ export const transition = (
 						busy: false,
 						error: null,
 					})
+				: stay(step);
+
+		case "SYNC_EPUB_FOLDER":
+			return (step.id === "create-here" || step.id === "create-inside") &&
+				!step.busy
+				? openEpubFolder(step.folder)
 				: stay(step);
 
 		case "CHOOSE_ANOTHER":

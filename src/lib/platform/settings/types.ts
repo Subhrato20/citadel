@@ -14,6 +14,11 @@ export interface LibraryPath {
 	id: string;
 	displayName: string;
 	absolutePath: string;
+	kind?: "epub-folder";
+}
+
+export interface EpubFolderPath extends LibraryPath {
+	kind: "epub-folder";
 }
 
 export interface SmartShelfFilter {
@@ -78,6 +83,8 @@ export interface SettingsSchema {
 	 * found here is imported once on launch and then cleared.
 	 */
 	libraryPaths: LibraryPath[];
+	/** Local folders that Citadel reads directly, outside the Calibre registry. */
+	epubFolders: EpubFolderPath[];
 	/** @deprecated Read once at migration into `metadataProviders`; not written. */
 	hardcoverApiKey: string;
 	/** @deprecated Read once at migration into `metadataProviders`; not written. */
@@ -98,6 +105,7 @@ export const defaultSettings: SettingsSchema = {
 	hasCompletedFirstLaunch: false,
 	activeLibraryId: "",
 	libraryPaths: [],
+	epubFolders: [],
 	hardcoverApiKey: "",
 	hardcoverAutoLookup: false,
 	hiddenUpdateVersion: null,

@@ -38,6 +38,8 @@ export const commandsByAdapter: Record<string, readonly string[]> = {
 		"clbQueryDetectCalibreLibrary",
 		"clbQueryDefaultNewLibraryPath",
 		"clbQueryInspectLibraryFolder",
+		"clbQueryEpubFolder",
+		"clbCmdOpenEpubFolder",
 		"clbQueryLibraryStats",
 		"clbQueryPathSyncStatus",
 		"clbQueryLibraries",

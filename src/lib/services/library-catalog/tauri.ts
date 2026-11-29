@@ -1,4 +1,5 @@
 import { commands, events } from "@/bindings";
+import { createEpubFolderLibrary } from "../library/epub-folder";
 import { createTauriLibrary } from "../library/tauri";
 import type { LibraryCatalog } from "./types";
 
@@ -15,22 +16,35 @@ const desktopHasNoServerSetup = async (): Promise<never> => {
 
 export const tauriLibraryCatalog: LibraryCatalog = {
 	open: async (options) => {
-		if (options.libraryType !== "calibre")
-			throw new Error(`Unknown library type: ${options.libraryType}`);
 		if (options.connectionType !== "local")
 			throw new Error("Remote library connections are not available yet");
+		if (options.libraryType === "epub-folder") {
+			const path = options.libraryPath;
+			const initial = unwrap(await commands.clbCmdOpenEpubFolder(path));
+			return createEpubFolderLibrary(
+				async () => unwrap(await commands.clbQueryEpubFolder(path)),
+				initial,
+			);
+		}
 		unwrap(await commands.initClient(options.libraryPath));
 		return createTauriLibrary();
 	},
 	create: async (path) => {
 		unwrap(await commands.clbCmdCreateLibrary(path));
 	},
-	isValid: (path) => commands.clbQueryIsPathValidLibrary(path),
+	isValid: async (path, libraryType) =>
+		libraryType === "epub-folder"
+			? (await commands.clbQueryEpubFolder(path)).status === "ok"
+			: commands.clbQueryIsPathValidLibrary(path),
 	detect: () => commands.clbQueryDetectCalibreLibrary(),
 	defaultNewPath: async () =>
 		unwrap(await commands.clbQueryDefaultNewLibraryPath()),
-	inspectFolder: async (path) =>
-		unwrap(await commands.clbQueryInspectLibraryFolder(path)),
+	inspectFolder: async (path) => {
+		const contents = unwrap(await commands.clbQueryInspectLibraryFolder(path));
+		if (contents.kind !== "otherFiles") return contents;
+		const files = unwrap(await commands.clbQueryEpubFolder(path));
+		return files.length > 0 ? { kind: "epubFolder" } : contents;
+	},
 	stats: async (path) => unwrap(await commands.clbQueryLibraryStats(path)),
 	syncStatus: (path) => commands.clbQueryPathSyncStatus(path),
 	list: async () => unwrap(await commands.clbQueryLibraries()),

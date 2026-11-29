@@ -324,9 +324,8 @@ export const Books = ({
 		onClearSearch: () => setQuery(""),
 	});
 
-	// A genuinely empty library (including first-run with the bundled library)
-	// teaches the two ways to populate it; an empty result against a non-empty
-	// library is a zero-result filter.
+	// An empty library shows where books come from. An empty filtered result
+	// offers to clear the search or filters.
 	const emptyLibrary = !loading && (libraryTotal ?? 0) === 0;
 	// Only show the zero-result state once the active query has resolved to 0
 	// results — never transiently while a new search is still in flight.

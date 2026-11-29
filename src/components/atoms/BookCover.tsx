@@ -21,6 +21,7 @@ export interface BookCoverProps extends HTMLAttributes<HTMLDivElement> {
 	authors?: string;
 	/** The title comes from an import that is still under review. */
 	provisional?: boolean;
+	placeholderArtwork?: boolean;
 	sizeHint?: { width: number; height: number };
 	/** Palette and ThumbHash painted behind the image until it decodes. */
 	coverColors?: CoverColors | null;
@@ -50,6 +51,7 @@ const BookCoverContent = ({
 	alt = title,
 	authors = "",
 	provisional = false,
+	placeholderArtwork = true,
 	sizeHint,
 	coverColors,
 	maxHeight = COVER_SHELF_HEIGHT,
@@ -128,6 +130,7 @@ const BookCoverContent = ({
 								<PlaceholderCover
 									title={title}
 									authors={authors}
+									artwork={placeholderArtwork}
 									showTitle={!provisional && title.trim().length > 0}
 								/>
 							))}

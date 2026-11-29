@@ -50,14 +50,15 @@ export const successorsOf = (
 	];
 };
 
-const isValidLibrary = (path: string) =>
-	libraryCatalog.isValid(path).catch(() => false);
-
 /** Opens the nearest other library that still opens, if any. */
 const switchAwayFrom = async (id: string) => {
 	const { libraryPaths } = useSettings.getState();
 	for (const next of successorsOf(libraryPaths, id)) {
-		if (await isValidLibrary(next.absolutePath)) {
+		if (
+			await libraryCatalog
+				.isValid(next.absolutePath, next.kind)
+				.catch(() => false)
+		) {
 			await setActiveLibrary(next.id);
 			return;
 		}

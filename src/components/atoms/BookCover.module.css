@@ -204,6 +204,17 @@
 	line-height: 1.2;
 }
 
+.plainCaption {
+	position: absolute;
+	inset: auto 8% 10% 14%;
+}
+
+.plainCaption .title,
+.plainCaption .author {
+	color: var(--ctd-ink);
+	text-shadow: none;
+}
+
 .shape {
 	position: absolute;
 	box-sizing: border-box;

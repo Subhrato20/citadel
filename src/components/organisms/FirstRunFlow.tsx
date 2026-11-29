@@ -159,7 +159,7 @@ const FoundView = ({
 						disabled={inert}
 						onClick={onPickDifferent}
 					>
-						Choose a Different Folder…
+						Choose an EPUB Folder…
 					</Button>
 					<Button
 						variant="subtle"
@@ -186,7 +186,7 @@ const ValidatingView = ({
 }) => (
 	<>
 		<BackButton onClick={onBack} autoFocus />
-		<h1 className={styles.title}>Open your Calibre library</h1>
+		<h1 className={styles.title}>Open your book folder</h1>
 		<PathWell path={path} home={home} />
 		<p className={clsx(styles.src, styles.srcChecking)}>
 			<Spinner size={12} /> Checking folder…
@@ -531,6 +531,9 @@ const resolveView = (
 		node: (
 			<ChooserView
 				disabled={disabled}
+				lede="Open an EPUB folder or use a Calibre library."
+				adoptLabel="Choose a book folder"
+				adoptDescription="Show EPUBs directly from your folder, or open an existing Calibre library."
 				onAdopt={() => send({ type: "CHOOSE_ADOPT" })}
 				onStartNew={() => send({ type: "CHOOSE_CREATE" })}
 			/>
@@ -715,6 +718,7 @@ const resolveView = (
 				case "found":
 					return foundView(true, false);
 				case "picker":
+				case "epub-folder":
 					return frozenRoot(step.root);
 				case "open-instead":
 					return openInsteadView(step.path);

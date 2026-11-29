@@ -46,6 +46,15 @@ describe("add-library flow", () => {
 		expect(transition(step, { type: "SUCCEEDED" }).step.id).toBe("idle");
 	});
 
+	it("opens a picked EPUB folder without creating a Calibre library", () => {
+		const { step, effects } = run([
+			...pickAndInspect(BOOKS),
+			{ type: "INSPECTED", contents: { kind: "epubFolder" } },
+		]);
+		expect(step).toEqual({ id: "adding", folder: BOOKS });
+		expect(effects.at(-1)).toEqual({ type: "open-epub-folder", path: BOOKS });
+	});
+
 	it("offers the library one folder down, with its book count", () => {
 		const { step, effects } = run([
 			...pickAndInspect(DOCUMENTS),

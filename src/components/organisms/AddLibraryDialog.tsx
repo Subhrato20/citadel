@@ -199,6 +199,17 @@ const DialogBody = ({ step, send, abbreviate }: DialogBodyProps) => {
 							: "Create Library"}
 				</Button>
 			</div>
+			{step.id !== "open-inside" && (
+				<Button
+					variant="subtle"
+					fullWidth
+					disabled={step.busy}
+					className={styles.alternative}
+					onClick={() => send({ type: "SYNC_EPUB_FOLDER" })}
+				>
+					Sync EPUB Folder
+				</Button>
+			)}
 			{step.id !== "create-here" && (
 				<Button
 					variant="subtle"
