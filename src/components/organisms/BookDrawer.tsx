@@ -1,3 +1,4 @@
+import { folderContributorCredits } from "@/lib/services/library/epub-folder";
 import { Link, useNavigate } from "@tanstack/react-router";
 import clsx from "clsx";
 import DOMPurify from "dompurify";
@@ -170,6 +171,7 @@ const joinNames = (count: number, index: number): string => {
 };
 
 const Byline = ({ book, onClose }: BookDrawerProps) => {
+	const credits = folderContributorCredits(book);
 	// Books carry only their series NAME; LibraryBookQuery filters on the id,
 	// which comes from the store's series list.
 	const seriesList = useSeriesList();
@@ -179,23 +181,27 @@ const Byline = ({ book, onClose }: BookDrawerProps) => {
 			: undefined;
 	return (
 		<>
-			{book.author_list.length > 0 && (
-				<p className={styles.authors}>
-					by{" "}
-					{book.author_list.map((author, index) => (
-						<Fragment key={author.id}>
-							{joinNames(book.author_list.length, index)}
-							<Link
-								to="/"
-								search={{ author_id: author.id }}
-								onClick={onClose}
-								className={styles.link}
-							>
-								{author.name}
-							</Link>
-						</Fragment>
-					))}
-				</p>
+			{credits ? (
+				<p className={styles.authors}>{credits}</p>
+			) : (
+				book.author_list.length > 0 && (
+					<p className={styles.authors}>
+						by{" "}
+						{book.author_list.map((author, index) => (
+							<Fragment key={author.id}>
+								{joinNames(book.author_list.length, index)}
+								<Link
+									to="/"
+									search={{ author_id: author.id }}
+									onClick={onClose}
+									className={styles.link}
+								>
+									{author.name}
+								</Link>
+							</Fragment>
+						))}
+					</p>
+				)
 			)}
 			{book.series !== null && (
 				<p className={styles.series}>

@@ -18,6 +18,8 @@ use crate::mime_type::MimeType;
 
 #[cfg(feature = "epub")]
 mod epub;
+#[cfg(feature = "epub")]
+pub use epub::read_epub_credits;
 #[cfg(feature = "mobi")]
 mod mobi;
 #[cfg(feature = "pdf")]

@@ -13,6 +13,7 @@ export interface FolderEpub {
 	name: string;
 	title: string;
 	authorNames: string[];
+	credits?: [string, string][];
 	publisher: string | null;
 	language: string | null;
 	tags: string[];
@@ -66,6 +67,23 @@ const namedFacets = (names: Iterable<string>): Map<number, NamedFacet> => {
 	return facets;
 };
 
+const ROLE_LABELS = new Map([
+	["aut", "author"],
+	["trl", "translator"],
+	["edt", "editor"],
+]);
+
+interface FolderBook extends LibraryBook {
+	contributorCredits: string;
+}
+
+export const folderContributorCredits = (
+	book: LibraryBook,
+): string | undefined =>
+	"contributorCredits" in book && typeof book.contributorCredits === "string"
+		? book.contributorCredits
+		: undefined;
+
 const folderSnapshot = (input: FolderEpub[]) => {
 	const entries = new Map(input.map((file) => [file.path, file]));
 	const files = [...entries.values()];
@@ -87,7 +105,7 @@ const folderSnapshot = (input: FolderEpub[]) => {
 	const publishers = namedFacets(
 		files.flatMap(({ publisher }) => (publisher === null ? [] : [publisher])),
 	);
-	const books = new Map<string, LibraryBook>();
+	const books = new Map<string, FolderBook>();
 	const publisherForBook = new Map<string, string>();
 	for (const file of files) {
 		const id = routeId(file.path);
@@ -101,6 +119,15 @@ const folderSnapshot = (input: FolderEpub[]) => {
 			title: file.title,
 			sortable_title: file.title,
 			author_list: authorList,
+			contributorCredits: (
+				file.credits ??
+				file.authorNames.map((name): [string, string] => [name, "aut"])
+			)
+				.flatMap(([name, role]) => {
+					const label = ROLE_LABELS.get(role);
+					return label === undefined ? [] : [`${name} (${label})`];
+				})
+				.join(", "),
 			tag_list: [...new Set(file.tags)],
 			file_list: [
 				{ Local: { path: file.path, mime_type: "application/epub+zip" } },

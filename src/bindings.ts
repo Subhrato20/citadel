@@ -857,7 +857,7 @@ export type DetectionSource =
  * What a user sees of a key after creating it: never the secret.
  */
 export type DeviceKey = { id: string; name: string; createdAt: number; lastUsedAt: number | null }
-export type FolderEpub = { path: string; name: string; title: string; authorNames: string[]; publisher: string | null; language: string | null; tags: string[]; modifiedAt: string | null; coverUrl: string | null; revision: string }
+export type FolderEpub = { path: string; name: string; title: string; authorNames: string[]; credits: ([string, string])[]; publisher: string | null; language: string | null; tags: string[]; modifiedAt: string | null; coverUrl: string | null; revision: string }
 export type GenreCandidate = { name: string; 
 /**
  * Stable provider field identity, such as `hardcover:genre` or

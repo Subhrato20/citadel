@@ -1,7 +1,10 @@
 import type { LibraryBookQuery } from "@/bindings";
 import type { FolderEpub } from "./epub-folder";
 import { describe, expect, it, vi } from "vitest";
-import { createEpubFolderLibrary } from "./epub-folder";
+import {
+	createEpubFolderLibrary,
+	folderContributorCredits,
+} from "./epub-folder";
 
 const query: LibraryBookQuery = {
 	text: null,
@@ -34,6 +37,28 @@ const epub = (
 });
 
 describe("EPUB folder library", () => {
+	it("shows contributor roles without adding translators or editors to the author index", async () => {
+		const library = await createEpubFolderLibrary(async () => [
+			epub("/Books/book.epub", "The Stranger", {
+				authorNames: ["Albert Camus"],
+				credits: [
+					["Albert Camus", "aut"],
+					["Matthew Ward", "trl"],
+					["An Editor", "edt"],
+				],
+			}),
+		]);
+		const {
+			items: [book],
+		} = await library.queryBooks(query);
+		expect(book && folderContributorCredits(book)).toBe(
+			"Albert Camus (author), Matthew Ward (translator), An Editor (editor)",
+		);
+		expect((await library.listAuthors()).map(({ name }) => name)).toEqual([
+			"Albert Camus",
+		]);
+	});
+
 	it("loads, filters and pages the existing files with their original paths", async () => {
 		const first = epub("/Books/été/first.epub", "First Book", {
 			authorNames: ["Emilia Lee"],
