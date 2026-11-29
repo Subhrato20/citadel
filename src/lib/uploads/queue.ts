@@ -119,7 +119,7 @@ export const displayName = (fileName: string): string => {
 
 export const RejectReason = {
 	tooLarge: "This file is too large to add",
-	notABook: "This isn't a book Citadel can add",
+	notABook: "This isn't a book Spectre can add",
 	empty: "This file is empty",
 } as const;
 

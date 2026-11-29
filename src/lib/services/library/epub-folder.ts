@@ -222,7 +222,7 @@ const sameEntries = (
 	});
 
 const readOnly = async (): Promise<never> => {
-	throw new Error("This EPUB folder is read-only in Citadel.");
+	throw new Error("This EPUB folder is read-only in Spectre.");
 };
 const empty = async (): Promise<[]> => [];
 

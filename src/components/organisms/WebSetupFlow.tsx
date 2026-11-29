@@ -117,7 +117,7 @@ const AddressView = ({
 			<>
 				<h1 className={card.title}>Public URLs</h1>
 				<p className={card.lede}>
-					Citadel only accepts traffic at these URLs: you can add more to your
+					Spectre only accepts traffic at these URLs: you can add more to your
 					configuration.
 				</p>
 				<ul className={styles.urlList}>
@@ -153,9 +153,9 @@ const AddressView = ({
 			<h1 className={card.title}>Public URL</h1>
 			<div className={styles.addressCopy}>
 				<p>
-					Optional: to have Citadel accept traffic only at this URL and
+					Optional: to have Spectre accept traffic only at this URL and
 					localhost, add it to <code>CITADEL_PUBLIC_URLS</code> (or{" "}
-					<code>publicUrls</code> in the config file) and restart Citadel.
+					<code>publicUrls</code> in the config file) and restart Spectre.
 				</p>
 			</div>
 			{local ? (
@@ -190,7 +190,7 @@ const AddressView = ({
 				</div>
 			)}
 			{stillMissing && (
-				<ErrLine text="Citadel still has no public URLs. Restart it after setting CITADEL_PUBLIC_URLS, then continue." />
+				<ErrLine text="Spectre still has no public URLs. Restart it after setting CITADEL_PUBLIC_URLS, then continue." />
 			)}
 			{error && <ErrLine text={error} />}
 			<div className={styles.pairActions}>
@@ -442,7 +442,7 @@ const PathView = ({
 			{error === null && result.kind === "ok" && mode === "create" && (
 				<p className={card.helper}>
 					{inspectionStatus === "missing"
-						? "Citadel creates this folder. Books you add are copied into it."
+						? "Spectre creates this folder. Books you add are copied into it."
 						: "Books you add are copied into this folder."}
 				</p>
 			)}

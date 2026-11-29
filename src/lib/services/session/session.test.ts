@@ -20,7 +20,7 @@ describe("browser session", () => {
 	it("reports no session on 401 and the signed-in user otherwise", async () => {
 		const requests: Request[] = [];
 		const responses = [
-			json({ code: "unauthorized", message: "Sign in to Citadel" }, 401),
+			json({ code: "unauthorized", message: "Sign in to Spectre" }, 401),
 			json(session),
 		];
 		vi.stubGlobal(

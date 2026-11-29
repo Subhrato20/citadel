@@ -11,24 +11,24 @@ export const PROBLEM_COPY: Record<
 	{ title: string; lede: string }
 > = {
 	damaged: {
-		title: "There’s a problem opening Citadel",
-		lede: "Your books are safe, but Citadel lost track of your libraries.",
+		title: "There’s a problem opening Spectre",
+		lede: "Your books are safe, but Spectre lost track of your libraries.",
 	},
 	newerVersion: {
-		title: "Citadel needs to be updated",
-		lede: "A newer version of Citadel was used on this Mac.",
+		title: "Spectre needs to be updated",
+		lede: "A newer version of Spectre was used on this Mac.",
 	},
 	migrationFailed: {
-		title: "There’s a problem opening Citadel",
+		title: "There’s a problem opening Spectre",
 		lede: "Your books and settings are safe. An update may fix this.",
 	},
 	migrationInterrupted: {
-		title: "There’s a problem opening Citadel",
-		lede: "Your books and settings are safe. Citadel was interrupted while updating.",
+		title: "There’s a problem opening Spectre",
+		lede: "Your books and settings are safe. Spectre was interrupted while updating.",
 	},
 	unreadable: {
-		title: "There’s a problem opening Citadel",
-		lede: "Citadel couldn’t read its settings. Try restarting your Mac, then open Citadel again.",
+		title: "There’s a problem opening Spectre",
+		lede: "Spectre couldn’t read its settings. Try restarting your Mac, then open Spectre again.",
 	},
 };
 
@@ -39,7 +39,7 @@ export const STEP_COPY: Record<
 	{ title: (date: DateText) => string; description?: string }
 > = {
 	update: {
-		title: () => "Update Citadel",
+		title: () => "Update Spectre",
 	},
 	restoreBackup: {
 		title: (date) =>
@@ -55,16 +55,16 @@ export const STEP_COPY: Record<
 	},
 };
 
-export const QUIT_LABEL = "Quit Citadel";
+export const QUIT_LABEL = "Quit Spectre";
 export const WORKING_LABEL = "Working…";
 export const FAILED_PREFIX = "That didn’t work:";
-export const NO_UPDATE_MESSAGE = "There isn’t a newer version of Citadel yet.";
+export const NO_UPDATE_MESSAGE = "There isn’t a newer version of Spectre yet.";
 
 /** Shown once the app opens on a backup that replaced a damaged database. */
 export const RESTORED_NOTICE = {
 	title: "Previous version restored",
 	message: (date: DateText) =>
-		`To recover from a problem, Citadel went back to your settings${date ? ` from ${date}` : ""}. Re-add any libraries you’ve added since.`,
+		`To recover from a problem, Spectre went back to your settings${date ? ` from ${date}` : ""}. Re-add any libraries you’ve added since.`,
 };
 
 /** "October 12" this year, "October 12, 2025" otherwise. */

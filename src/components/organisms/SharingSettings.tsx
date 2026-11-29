@@ -105,7 +105,7 @@ export const SharingSettings = () => {
 			<div className={classes.unsupported}>
 				<h3>Sharing requires the desktop app</h3>
 				<p>
-					The web version cannot run a local server. Open Citadel on macOS or
+					The web version cannot run a local server. Open Spectre on macOS or
 					another supported desktop to share this library.
 				</p>
 			</div>

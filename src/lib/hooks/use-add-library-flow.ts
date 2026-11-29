@@ -91,7 +91,7 @@ export const useAddLibraryFlow = (): AddLibraryFlow => {
 						if (!(await libraryCatalog.isValid(effect.path, "epub-folder"))) {
 							send({
 								type: "FAILED",
-								message: "Citadel couldn’t read that EPUB folder.",
+								message: "Spectre couldn’t read that EPUB folder.",
 							});
 							return;
 						}

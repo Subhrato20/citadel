@@ -45,8 +45,8 @@
     },
     "createUpdaterArtifacts": false
   },
-  "productName": "Citadel",
-  "mainBinaryName": "Citadel",
+  "productName": "Spectre",
+  "mainBinaryName": "Spectre",
   "version": "0.7.2",
   "identifier": "software.everydaythings.citadel",
   "plugins": {
@@ -65,7 +65,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Citadel",
+        "title": "Spectre",
         "width": 1200,
         "height": 800,
         "minWidth": 640,

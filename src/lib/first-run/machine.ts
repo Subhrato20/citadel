@@ -25,7 +25,7 @@ export const VALIDATE_SPINNER_DELAY_MS = 150;
 export const REVEAL_ANIMATE_MIN = 100;
 
 export const ADOPT_INVALID_ERROR =
-	"Citadel couldn’t open that folder. Choose a readable EPUB folder or Calibre library.";
+	"Spectre couldn’t open that folder. Choose a readable EPUB folder or Calibre library.";
 export const CREATE_NONEMPTY_ERROR =
 	"This folder already contains files. Pick an empty folder for a new library.";
 export const CREATE_EXISTING_ERROR =

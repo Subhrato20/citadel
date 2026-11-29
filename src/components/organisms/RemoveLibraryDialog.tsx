@@ -24,7 +24,7 @@ export const RemoveLibraryDialog = ({ remove }: RemoveLibraryDialogProps) => {
 			}
 			description={
 				isLast
-					? "Citadel will return to the welcome screen. Your files will not be removed."
+					? "Spectre will return to the welcome screen. Your files will not be removed."
 					: "Your files will not be removed."
 			}
 			confirmLabel="Forget"

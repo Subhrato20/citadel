@@ -353,9 +353,9 @@ const ServerProblemsNotice = () => {
 		<section
 			className={classes.problems}
 			data-status={health?.status}
-			aria-label="Citadel needs attention"
+			aria-label="Spectre needs attention"
 		>
-			<h3 className={classes.problemsTitle}>Citadel needs attention</h3>
+			<h3 className={classes.problemsTitle}>Spectre needs attention</h3>
 			<ul className={classes.problemsList}>
 				{problems.map((check) => (
 					<li key={check.name}>
@@ -394,7 +394,7 @@ const ServerAddressesSection = () => {
 				(listed.length > 0 ? (
 					<>
 						<p className={classes.paneNote}>
-							Only traffic sent to these URLs is accepted by Citadel. To add
+							Only traffic sent to these URLs is accepted by Spectre. To add
 							more, update the server’s configuration.
 						</p>
 						<ul className={classes.urlWell}>
@@ -416,7 +416,7 @@ const ServerAddressesSection = () => {
 					</>
 				) : (
 					<p className={classes.paneNote}>
-						None are configured, so Citadel accepts traffic at any URL. To limit
+						None are configured, so Spectre accepts traffic at any URL. To limit
 						it, {where}, then restart the server.
 					</p>
 				))}
@@ -498,7 +498,7 @@ const LibrariesTab = () => {
 			<>
 				<p className={classes.paneNote}>
 					{libraries.length === 0
-						? "Choose or create a library in the Citadel window."
+						? "Choose or create a library in the Spectre window."
 						: "Something went wrong loading your libraries."}
 				</p>
 				<RemoveLibraryDialog remove={removeLibrary} />

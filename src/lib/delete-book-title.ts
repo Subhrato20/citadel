@@ -18,7 +18,7 @@ export const deleteBookCopy = (
 ): DeleteBookCopy =>
 	deletion === BookDeletion.trash
 		? {
-				description: `This book will be removed from Citadel and its files moved to the ${trashNameFor(os)}. You can recover the files, then re-import the book.`,
+				description: `This book will be removed from Spectre and its files moved to the ${trashNameFor(os)}. You can recover the files, then re-import the book.`,
 				confirmLabel: `Move to ${trashNameFor(os)}`,
 				failureTitle: `Book removed, files not moved to ${trashNameFor(os)}`,
 				failureDescription: `The book was removed from your library, but its files could not be moved to the ${trashNameFor(os)}. The files remain in your library folder at the locations below. You can move them manually or re-import them.`,
@@ -49,7 +49,7 @@ export const deleteBooksCopy = (
 	const books = `${formatCount(count)} books`;
 	return deletion === BookDeletion.trash
 		? {
-				description: `These ${books} will be removed from Citadel and their files moved to the ${trashNameFor(os)}. Other books in the library are not affected. You can recover the files, then re-import the books.`,
+				description: `These ${books} will be removed from Spectre and their files moved to the ${trashNameFor(os)}. Other books in the library are not affected. You can recover the files, then re-import the books.`,
 				confirmLabel: `Move to ${trashNameFor(os)}`,
 				failureTitle: `Books removed, some files not moved to ${trashNameFor(os)}`,
 				failureDescription: `The books were removed from your library, but some of their files could not be moved to the ${trashNameFor(os)}. They remain in your library folder at the locations below. You can move them manually or re-import them.`,

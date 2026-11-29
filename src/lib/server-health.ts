@@ -2,14 +2,14 @@ import type { HealthCheck } from "@/lib/services/server";
 
 /** The name an administrator reads for each health check. */
 export const HEALTH_CHECK_LABELS: Record<string, string> = {
-	database: "Citadel's database",
+	database: "Spectre's database",
 	providerKeys: "Saved provider keys",
 	library: "Library",
 	webApp: "Web app",
 	opds: "E-readers (OPDS)",
 	metadata: "Book lookups",
 	pdfCovers: "PDF covers",
-	stateDisk: "Space for Citadel's data",
+	stateDisk: "Space for Spectre's data",
 	libraryDisk: "Space for the library",
 };
 

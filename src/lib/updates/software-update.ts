@@ -97,7 +97,7 @@ export const softwareUpdateRowView = ({
 	status,
 	actions,
 }: SoftwareUpdateState): SoftwareUpdateRowView => {
-	const current = `Citadel ${currentVersion}`;
+	const current = `Spectre ${currentVersion}`;
 	const check = (checking: boolean): SoftwareUpdateControl[] =>
 		actions.check ? [{ kind: "check", checking }] : [];
 	// A server can't be updated from the browser: it says what's out, and
@@ -105,7 +105,7 @@ export const softwareUpdateRowView = ({
 	if (subject === "server") {
 		if (status.kind === "available")
 			return {
-				label: `Citadel ${status.version} is available`,
+				label: `Spectre ${status.version} is available`,
 				description: `This server runs ${currentVersion}.`,
 				controls: status.releaseNotesUrl
 					? [{ kind: "releaseNotes", url: status.releaseNotesUrl }]

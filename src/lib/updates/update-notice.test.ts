@@ -67,7 +67,7 @@ describe("updateNoticeVersion", () => {
 
 describe("updateNoticeTitle", () => {
 	it("drops a zero patch", () => {
-		expect(updateNoticeTitle("1.4.0")).toBe("Citadel 1.4 is ready");
+		expect(updateNoticeTitle("1.4.0")).toBe("Spectre 1.4 is ready");
 		expect(displayVersion("1.4.2")).toBe("1.4.2");
 		expect(displayVersion("1.4.0-nightly.3")).toBe("1.4.0-nightly.3");
 	});

@@ -171,7 +171,7 @@ describe("upload runner, files on this computer", () => {
 
 	it("rejects files that can't be books, and keeps going", async () => {
 		const queue = setup();
-		queue.fake.refuse("/books/fake.epub", "This isn't a book Citadel can add");
+		queue.fake.refuse("/books/fake.epub", "This isn't a book Spectre can add");
 		queue.runner.addFiles([
 			local("/books/notes.docx"),
 			local("/books/fake.epub"),
@@ -182,7 +182,7 @@ describe("upload runner, files on this computer", () => {
 			{ phase: UploadPhase.rejected },
 			{
 				phase: UploadPhase.rejected,
-				message: "This isn't a book Citadel can add",
+				message: "This isn't a book Spectre can add",
 			},
 		]);
 	});

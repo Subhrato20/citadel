@@ -283,7 +283,7 @@ const CreateView = ({
 			{error === null && (
 				<p className={styles.helper}>
 					{isDefault
-						? "Citadel creates this folder. Books you import are copied into it."
+						? "Spectre creates this folder. Books you import are copied into it."
 						: "Books you import are copied into this folder."}
 				</p>
 			)}
@@ -446,7 +446,7 @@ const BrokenView = ({
 			<h1 className={styles.title}>Your library isn’t reachable</h1>
 			<PathWell path={path} home={home} bad />
 			<p className={styles.helper}>
-				Citadel couldn’t open the library at this path. If it lives on an
+				Spectre couldn’t open the library at this path. If it lives on an
 				external drive or a network share, reconnect it, then retry.
 			</p>
 			<div className={styles.actions}>
