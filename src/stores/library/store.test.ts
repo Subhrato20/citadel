@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { LibraryBook } from "@/bindings";
 import type { Library, Options } from "@/lib/services/library";
 
 const initClient = vi.fn<(options: Options) => Promise<Library>>();
@@ -35,6 +36,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const fakeLibrary = () => {
 	const fake = {
+		readOnly: false,
 		listCustomColumns: vi.fn(async () => []),
 		getCustomValuesForBook: vi.fn(async (_id: string) => []),
 		setCustomValue: vi.fn(
@@ -46,12 +48,13 @@ const fakeLibrary = () => {
 		),
 		setBookCoverFromFile: vi.fn(async (_id: string, _image: Blob) => undefined),
 		queryBooks: vi.fn(async () => ({ items: [], total: 250 })),
+		getBook: vi.fn<Library["getBook"]>(),
 		listAuthors: vi.fn(async () => []),
 		listSeries: vi.fn(async () => []),
 		listCoverThumbnails: vi.fn(async () => []),
 		warmCoverThumbnails: vi.fn(async () => []),
 		ensureCoverThumbnails: vi.fn(async () => []),
-		updateBook: vi.fn(async () => undefined),
+		updateBook: vi.fn<Library["updateBook"]>(async () => undefined),
 		deleteBooks: vi.fn(async (ids: string[]) => ({
 			deleted: ids.length,
 			folder_failures: [] as string[],
@@ -219,6 +222,64 @@ describe("setBooksRead", () => {
 			expect.objectContaining({ is_read: true, title: null }),
 		);
 		expect(useLibraryStore.getState().bookCache.generation).toBe(before + 1);
+	});
+});
+
+describe("Goodreads import", () => {
+	beforeEach(() => {
+		initClient.mockReset();
+	});
+
+	it("makes only successful changes undoable after a partial failure", async () => {
+		const { useLibraryStore, a } = await bootOnA();
+		const { undoLast } = await import("@/stores/undo/store");
+		const { actions } = useLibraryStore.getState();
+		const book = (id: string, is_read: boolean): LibraryBook => ({
+			id,
+			uuid: null,
+			title: `Book ${id}`,
+			author_list: [],
+			tag_list: [],
+			sortable_title: null,
+			file_list: [],
+			cover_image: null,
+			identifier_list: [],
+			description: null,
+			is_read,
+			series: null,
+			series_index: null,
+			language_list: [],
+			added_at: "2026-01-01T00:00:00Z",
+		});
+		a.fake.getBook.mockImplementation(async (id) => book(id, id === "1"));
+		a.fake.updateBook
+			.mockResolvedValueOnce(undefined)
+			.mockRejectedValueOnce(new Error("Write failed"));
+
+		await expect(
+			actions.finishGoodreadsBooks(a.library, ["1", "2", "3"]),
+		).rejects.toThrow("Write failed");
+		await undoLast();
+
+		expect(a.fake.updateBook.mock.calls).toEqual([
+			["2", expect.objectContaining({ is_read: true })],
+			["3", expect.objectContaining({ is_read: true })],
+			["2", expect.objectContaining({ is_read: false })],
+		]);
+	});
+
+	it("refuses to apply matches from a different library", async () => {
+		const { useLibraryStore, a } = await bootOnA();
+		const b = fakeLibrary();
+		const { actions } = useLibraryStore.getState();
+		initClient.mockResolvedValueOnce(b.library);
+		await actions.initialize(PATH_B);
+
+		await expect(
+			actions.finishGoodreadsBooks(a.library, ["1"]),
+		).rejects.toThrow("library changed");
+		expect(b.fake.getBook).not.toHaveBeenCalled();
+		expect(b.fake.updateBook).not.toHaveBeenCalled();
 	});
 });
 

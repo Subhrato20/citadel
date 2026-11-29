@@ -104,6 +104,7 @@ export const SidebarView = ({
 	rename,
 	updateNotice,
 	showSettingsButton,
+	showGoodreads,
 	settingsShowing,
 	onOpenSettings,
 	session,
@@ -132,6 +133,15 @@ export const SidebarView = ({
 							{label}
 						</Link>
 					))}
+					{showGoodreads && (
+						<Link
+							to="/goodreads"
+							className={styles.navLink}
+							data-active={currentPathname === "/goodreads" || undefined}
+						>
+							Goodreads
+						</Link>
+					)}
 				</div>
 				{shelves.length > 0 && (
 					<div className={styles.section}>

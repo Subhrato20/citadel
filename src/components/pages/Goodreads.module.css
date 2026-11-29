@@ -1,0 +1,103 @@
+.page {
+	display: grid;
+	gap: 24px;
+	max-inline-size: 680px;
+	padding: 24px;
+	color: var(--ctd-ink);
+	overflow-wrap: anywhere;
+}
+
+.page :is(h1, h2, p, ul) {
+	margin: 0;
+}
+
+.title {
+	font-size: var(--ctd-text-title-1);
+	line-height: var(--ctd-leading-title-1);
+}
+
+.section {
+	display: grid;
+	gap: 12px;
+	padding-block-start: 16px;
+	border-block-start: 1px solid var(--ctd-border);
+}
+
+.section h2 {
+	font-size: var(--ctd-text-title-2);
+	line-height: var(--ctd-leading-title-2);
+}
+
+.row,
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.row {
+	justify-content: space-between;
+}
+
+.note {
+	color: var(--ctd-ink-soft);
+}
+
+.goal,
+.progress,
+.results {
+	display: grid;
+	gap: 8px;
+}
+
+.goalInput {
+	inline-size: 110px;
+}
+
+.progress strong {
+	font-size: var(--ctd-text-title-1);
+	font-variant-numeric: tabular-nums;
+}
+
+.progress progress {
+	inline-size: 100%;
+	block-size: 10px;
+	accent-color: var(--ctd-accent);
+}
+
+.error {
+	color: var(--ctd-danger-ink);
+}
+
+.matches summary {
+	width: fit-content;
+}
+
+.matches p {
+	margin-block-start: 8px;
+}
+
+.matches ul {
+	margin-block-start: 4px;
+	padding: 0;
+	list-style: none;
+}
+
+.match {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	gap: 4px 16px;
+	padding-block: 8px;
+	border-block-end: 1px solid var(--ctd-border);
+}
+
+@media (max-width: 36em) {
+	.page {
+		padding: 16px;
+	}
+
+	.match {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

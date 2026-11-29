@@ -13,6 +13,7 @@ import { Route as TagsRouteImport } from './routes/tags'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SeriesRouteImport } from './routes/series'
 import { Route as PublishersRouteImport } from './routes/publishers'
+import { Route as GoodreadsRouteImport } from './routes/goodreads'
 import { Route as AuthorsRouteImport } from './routes/authors'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BooksBookIdRouteImport } from './routes/books.$bookId'
@@ -37,6 +38,11 @@ const PublishersRoute = PublishersRouteImport.update({
   path: '/publishers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GoodreadsRoute = GoodreadsRouteImport.update({
+  id: '/goodreads',
+  path: '/goodreads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthorsRoute = AuthorsRouteImport.update({
   id: '/authors',
   path: '/authors',
@@ -56,6 +62,7 @@ const BooksBookIdRoute = BooksBookIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/authors': typeof AuthorsRoute
+  '/goodreads': typeof GoodreadsRoute
   '/publishers': typeof PublishersRoute
   '/series': typeof SeriesRoute
   '/settings': typeof SettingsRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/authors': typeof AuthorsRoute
+  '/goodreads': typeof GoodreadsRoute
   '/publishers': typeof PublishersRoute
   '/series': typeof SeriesRoute
   '/settings': typeof SettingsRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/authors': typeof AuthorsRoute
+  '/goodreads': typeof GoodreadsRoute
   '/publishers': typeof PublishersRoute
   '/series': typeof SeriesRoute
   '/settings': typeof SettingsRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/authors'
+    | '/goodreads'
     | '/publishers'
     | '/series'
     | '/settings'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/authors'
+    | '/goodreads'
     | '/publishers'
     | '/series'
     | '/settings'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/authors'
+    | '/goodreads'
     | '/publishers'
     | '/series'
     | '/settings'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthorsRoute: typeof AuthorsRoute
+  GoodreadsRoute: typeof GoodreadsRoute
   PublishersRoute: typeof PublishersRoute
   SeriesRoute: typeof SeriesRoute
   SettingsRoute: typeof SettingsRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublishersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/goodreads': {
+      id: '/goodreads'
+      path: '/goodreads'
+      fullPath: '/goodreads'
+      preLoaderRoute: typeof GoodreadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/authors': {
       id: '/authors'
       path: '/authors'
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthorsRoute: AuthorsRoute,
+  GoodreadsRoute: GoodreadsRoute,
   PublishersRoute: PublishersRoute,
   SeriesRoute: SeriesRoute,
   SettingsRoute: SettingsRoute,

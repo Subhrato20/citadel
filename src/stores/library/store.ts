@@ -33,9 +33,12 @@ import {
 	toBookQuery,
 } from "@/lib/book-page-cache";
 import { sortAuthors } from "@/lib/domain/author";
+import type { GoodreadsBook, GoodreadsMatch } from "@/lib/goodreads";
+import { matchGoodreadsBooks } from "@/lib/goodreads";
 import type { Library, Options } from "@/lib/services/library";
 import { libraryCatalog } from "@/lib/services/library-catalog";
-import { clearUndoHistory } from "@/stores/undo/store";
+import { finishedEntry } from "@/lib/undo-history";
+import { clearUndoHistory, registerUndo } from "@/stores/undo/store";
 
 /** An update that changes only whether the book is finished. */
 const readStatusUpdate = (isRead: boolean): BookUpdate => ({
@@ -108,6 +111,14 @@ interface LibraryActions {
 	updateBook: (bookId: string, updates: BookUpdate) => Promise<void>;
 	/** Marks books finished or not, refreshing the grid once. */
 	setBooksRead: (bookIds: readonly string[], isRead: boolean) => Promise<void>;
+	previewGoodreadsImport: (
+		expectedLibrary: Library,
+		books: readonly GoodreadsBook[],
+	) => Promise<GoodreadsMatch[]>;
+	finishGoodreadsBooks: (
+		expectedLibrary: Library,
+		bookIds: readonly string[],
+	) => Promise<number>;
 	updateAuthor: (authorId: string, updates: AuthorUpdate) => Promise<void>;
 	/** Resolves with the authors as created, IDs included. */
 	createAuthors: (newAuthors: NewAuthor[]) => Promise<LibraryAuthor[]>;
@@ -275,6 +286,8 @@ const settleWithMessage = async <T>(
 };
 
 export const useLibraryStore = create<LibraryStoreState>((set, get) => {
+	let goodreadsImportInProgress = false;
+
 	/** Run a complete operation against one confirmed library; reject stale completions. */
 	const withActiveLibrary = async <T>(
 		operation: (library: Library, assertCurrent: () => void) => Promise<T>,
@@ -884,6 +897,55 @@ export const useLibraryStore = create<LibraryStoreState>((set, get) => {
 					} finally {
 						if (ids.length > 0) get().actions.invalidateBooks();
 					}
+				}),
+
+			previewGoodreadsImport: (expectedLibrary, books) =>
+				withActiveLibrary(async (library, assertCurrent) => {
+					if (library !== expectedLibrary)
+						throw new Error("The library changed. Choose the export again.");
+					if (books.length === 0) return [];
+					const localBooks: LibraryBook[] = [];
+					for (let page = 0; ; page += 1) {
+						const result = await library.queryBooks(
+							toBookQuery(ALL_BOOKS_FILTER, page),
+						);
+						assertCurrent();
+						localBooks.push(...result.items);
+						if (localBooks.length >= result.total || result.items.length === 0)
+							break;
+					}
+					return matchGoodreadsBooks(books, localBooks);
+				}),
+
+			finishGoodreadsBooks: (expectedLibrary, ids) =>
+				withActiveLibrary(async (library, assertCurrent) => {
+					if (library !== expectedLibrary)
+						throw new Error("The library changed. Choose the export again.");
+					if (library.readOnly) throw new Error("This library is read-only.");
+					if (goodreadsImportInProgress)
+						throw new Error("A Goodreads import is already in progress.");
+					const changed: string[] = [];
+					goodreadsImportInProgress = true;
+					try {
+						for (const id of new Set(ids)) {
+							const book = await library.getBook(id);
+							assertCurrent();
+							if (book.is_read) continue;
+							await library.updateBook(id, readStatusUpdate(true));
+							changed.push(id);
+							assertCurrent();
+						}
+					} finally {
+						goodreadsImportInProgress = false;
+						if (changed.length > 0) {
+							assertCurrent();
+							get().actions.invalidateBooks();
+							registerUndo(
+								finishedEntry(changed, true, get().actions.setBooksRead),
+							);
+						}
+					}
+					return changed.length;
 				}),
 
 			updateAuthor: (id, updates) =>

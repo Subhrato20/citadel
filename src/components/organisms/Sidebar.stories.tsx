@@ -51,6 +51,7 @@ const BASE: SidebarViewProps = {
 	},
 	updateNotice: none(),
 	showSettingsButton: false,
+	showGoodreads: false,
 	settingsShowing: false,
 	onOpenSettings: noop,
 	session: null,

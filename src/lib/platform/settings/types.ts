@@ -67,6 +67,11 @@ export interface SharingSettings {
 	username: string;
 }
 
+export interface GoodreadsChallengeSettings {
+	readByYear: Record<number, number> | null;
+	goals: Record<number, number>;
+}
+
 export interface SettingsSchema {
 	theme: "dark" | "light" | "auto";
 	startFullscreen: boolean;
@@ -89,6 +94,7 @@ export interface SettingsSchema {
 	settingsSchemaVersion: number;
 	metadataProviders: MetadataProvidersSettings;
 	sharing: SharingSettings;
+	goodreadsChallenge: GoodreadsChallengeSettings;
 }
 
 export const defaultSettings: SettingsSchema = {
@@ -128,6 +134,7 @@ export const defaultSettings: SettingsSchema = {
 		authenticationEnabled: false,
 		username: "",
 	},
+	goodreadsChallenge: { readByYear: null, goals: {} },
 };
 
 export type SettingsKey = keyof SettingsSchema;

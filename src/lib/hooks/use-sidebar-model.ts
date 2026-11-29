@@ -58,6 +58,7 @@ export interface SidebarViewModel {
 	rename: ShelfRenameActions;
 	updateNotice: Option<SidebarUpdateNotice>;
 	showSettingsButton: boolean;
+	showGoodreads: boolean;
 	settingsShowing: boolean;
 	onOpenSettings: () => void;
 	/** The signed-in browser user; null on desktop. */
@@ -211,6 +212,7 @@ export const useSidebarModel = (): Option<SidebarModel> => {
 			showSettingsButton: !(
 				platform.capabilities.supportsNativeWindows && platform.os === "macos"
 			),
+			showGoodreads: platform.capabilities.supportsNativeWindows,
 			settingsShowing: currentPathname === "/settings",
 			onOpenSettings,
 			session,
