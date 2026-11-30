@@ -53,7 +53,9 @@ const SidebarToggle = ({ open, onToggle, className }: SidebarToggleProps) => {
 	);
 };
 
+import { useLibrarySelection } from "@/lib/hooks/use-library-selection";
 const Root = () => {
+	const { activeLibrary } = useLibrarySelection();
 	// The phone sidebar belongs to the visit it was opened on: going anywhere
 	// closes it, including Back to the same page. Each navigation parses a new
 	// location, so comparing the object (not the URL) tells visits apart.
@@ -120,6 +122,15 @@ const Root = () => {
 						<AddBookButton />
 						<UploadToolbarStatus />
 					</div>
+					{activeLibrary && (
+						<div
+							className={classes.libraryIdentity}
+							title={activeLibrary.absolutePath}
+						>
+							<strong>{activeLibrary.displayName}</strong>
+							<small>{activeLibrary.absolutePath}</small>
+						</div>
+					)}
 				</header>
 
 				<div className={classes.body}>

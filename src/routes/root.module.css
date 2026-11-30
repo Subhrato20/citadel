@@ -259,3 +259,6 @@
 		background: oklch(0% 0 0 / 0.2);
 	}
 }
+.libraryIdentity { display:grid; min-width:0; margin-inline:16px; }
+.libraryIdentity > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.libraryIdentity small { color:var(--ctd-ink-soft); }

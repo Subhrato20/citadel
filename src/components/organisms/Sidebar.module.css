@@ -184,3 +184,33 @@
 		height: 40px;
 	}
 }
+.treeHeading {display:flex;justify-content:space-between;padding:4px 8px;font-weight:600;color:var(--ctd-ink-soft)}
+.treeRow {width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:5px 8px;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.treeChildren {margin-inline-start:14px}
+.libraryForm {display:grid;gap:12px;text-align:left}
+
+.treeHeading button[aria-expanded],
+.treeRow {
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+}
+.chevron {
+ display: inline-grid;
+ place-items: center;
+ width: 10px;
+ height: 12px;
+ flex: none;
+ color: var(--ctd-ink-soft);
+}
+.chevron::before {
+ content: "";
+ width: 5px;
+ height: 5px;
+ border-right: 1.5px solid currentColor;
+ border-bottom: 1.5px solid currentColor;
+ transform: rotate(-45deg);
+}
+[aria-expanded="true"] > .chevron::before {
+ transform: translateY(-1px) rotate(45deg);
+}

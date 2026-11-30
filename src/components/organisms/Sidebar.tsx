@@ -21,7 +21,8 @@ import {
 	useSidebarModel,
 } from "@/lib/hooks/use-sidebar-model";
 import type { Option } from "@/lib/option";
-import { LibraryPicker } from "./LibraryPicker";
+import { LibraryTree } from "./LibraryTree";
+import { usePlatform } from "@/lib/platform/context";
 import styles from "./Sidebar.module.css";
 
 const NAV_ITEMS = [
@@ -33,23 +34,19 @@ const NAV_ITEMS = [
 
 export const Sidebar = () => {
 	const model = useSidebarModel();
+	const desktop = usePlatform().capabilities.canPickLocalFiles;
 	if (!model.isSome) return null;
-	const {
-		view,
-		libraryPicker,
-		libraryMenu,
-		contextMenu,
-		shelfDelete,
-		removeLibrary,
-	} = model.value;
+	const { view, libraryMenu, contextMenu, shelfDelete, removeLibrary } =
+		model.value;
 
 	return (
 		<>
 			<SidebarView
 				{...view}
+				tree={desktop}
 				libraryHeader={
-					libraryPicker ? (
-						<LibraryPicker libraryMenu={libraryMenu} />
+					desktop ? (
+						<LibraryTree menu={libraryMenu} view={view} />
 					) : (
 						<LibraryHeading libraryMenu={libraryMenu} />
 					)
@@ -92,9 +89,11 @@ const LibraryHeading = ({
 export interface SidebarViewProps extends SidebarViewModel {
 	/** The library picker, or the plain "Library" header. */
 	libraryHeader: ReactNode;
+	tree?: boolean;
 }
 
 export const SidebarView = ({
+	tree,
 	libraryHeader,
 	currentPathname,
 	isAllBooksActive,
@@ -114,26 +113,31 @@ export const SidebarView = ({
 			<div className={clsx(styles.sections, "ctd-scroller")}>
 				<div className={styles.section}>
 					{libraryHeader}
-					<Link
-						to="/"
-						className={styles.navLink}
-						data-active={isAllBooksActive || undefined}
-						onClick={onAllBooks}
-					>
-						All Books
-					</Link>
-					{NAV_ITEMS.map(({ to, label }) => (
-						<Link
-							key={to}
-							to={to}
-							className={styles.navLink}
-							data-active={currentPathname === to || undefined}
-						>
-							{label}
-						</Link>
-					))}
+					{!tree && (
+						<>
+							{" "}
+							<Link
+								to="/"
+								className={styles.navLink}
+								data-active={isAllBooksActive || undefined}
+								onClick={onAllBooks}
+							>
+								All Books
+							</Link>
+							{NAV_ITEMS.map(({ to, label }) => (
+								<Link
+									key={to}
+									to={to}
+									className={styles.navLink}
+									data-active={currentPathname === to || undefined}
+								>
+									{label}
+								</Link>
+							))}
+						</>
+					)}
 				</div>
-				{shelves.length > 0 && (
+				{(tree || shelves.length > 0) && (
 					<div className={styles.section}>
 						<h2 className={styles.sectionLabel}>Shelves</h2>
 						{shelves.map((row) => (
