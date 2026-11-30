@@ -1,3 +1,4 @@
+import { LibrarySyncButton } from "@/components/molecules/LibrarySyncButton";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
 import type { ReactNode } from "react";
@@ -151,8 +152,9 @@ export const SidebarView = ({
 					</div>
 				)}
 			</div>
-			{(updateNotice.isSome || footerBar) && (
+			{(tree || updateNotice.isSome || footerBar) && (
 				<div className={styles.footer}>
+					{tree && <LibrarySyncButton />}
 					{updateNotice.isSome && (
 						<UpdateNoticeRow
 							title={updateNotice.value.title}

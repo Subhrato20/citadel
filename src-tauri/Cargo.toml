@@ -16,6 +16,7 @@ rust-version.workspace = true
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+tempfile = "3.8"
 chrono = { version = "0.4.31", features = ["serde"] }
 diesel = { version = "2.1.0", features = ["sqlite", "chrono", "returning_clauses_for_sqlite_3_35"] }
 netdev = { version = "=0.45.0", default-features = false }
@@ -68,7 +69,6 @@ windows = { version = "0.62", features = ["Data_Pdf", "Foundation", "Graphics_Im
 
 [dev-dependencies]
 axum = "0.8.9"
-tempfile = "3.8"
 
 [features]
 # This feature is used for production builds or when a dev server is not specified, DO NOT REMOVE!!

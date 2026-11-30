@@ -168,10 +168,9 @@ impl EpubFolderIndex {
         let source_path = path.to_str()?.to_owned();
         let name = path.file_name()?.to_str()?.to_owned();
         let book = book_file::read_metadata(path);
-        let cover = book
-            .as_ref()
-            .filter(|book| book.has_cover)
-            .and_then(|_| book_file::cover_image_data(path))
+        let cover = book_file::cover_image_data(path)
+            .or_else(|| comic_cover(path))
+            .or_else(|| file_cover_preview(path))
             .and_then(cover_preview)
             .and_then(|bytes| self.save_cover(&bytes));
         let modified_at = metadata
@@ -184,7 +183,21 @@ impl EpubFolderIndex {
             .and_then(|book| book.title.clone())
             .or_else(|| path.file_stem()?.to_str().map(str::to_owned))
             .unwrap_or_else(|| name.clone());
-        let credits = book_file::read_epub_credits(path);
+        let credits = if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("epub"))
+        {
+            book_file::read_epub_credits(path)
+        } else {
+            book.as_ref()
+                .map(|meta| {
+                    meta.author_names
+                        .iter()
+                        .map(|name| (name.clone(), "aut".to_owned()))
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
         let author_names = credits
             .iter()
             .filter(|(_, role)| role == "aut")
@@ -221,6 +234,136 @@ impl EpubFolderIndex {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn comic_cover(path: &Path) -> Option<Vec<u8>> {
+    use std::{
+        io::Read,
+        process::{Command, Stdio},
+        thread,
+        time::{Duration, Instant},
+    };
+    if !path.extension().is_some_and(|ext| {
+        matches!(
+            ext.to_string_lossy().to_ascii_lowercase().as_str(),
+            "cbz" | "cbr" | "cb7" | "cbt"
+        )
+    }) {
+        return None;
+    }
+    fn output(command: &mut Command, limit: u64) -> Option<Vec<u8>> {
+        let mut child = command
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .ok()?;
+        let stdout = child.stdout.take()?;
+        let reader = thread::spawn(move || {
+            let mut bytes = Vec::new();
+            stdout.take(limit + 1).read_to_end(&mut bytes).ok()?;
+            (bytes.len() as u64 <= limit).then_some(bytes)
+        });
+        let deadline = Instant::now() + Duration::from_secs(8);
+        let success = loop {
+            match child.try_wait() {
+                Ok(Some(status)) => break status.success(),
+                Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(20)),
+                _ => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break false;
+                }
+            }
+        };
+        let bytes = reader.join().ok()??;
+        success.then_some(bytes)
+    }
+    let listing = output(
+        Command::new("/usr/bin/tar").arg("-tf").arg(path),
+        4 * 1024 * 1024,
+    )?;
+    let names = String::from_utf8(listing).ok()?;
+    let mut images: Vec<_> = names
+        .lines()
+        .filter(|name| {
+            !name
+                .split('/')
+                .any(|part| part.starts_with('.') || part == "__MACOSX")
+                && Path::new(name).extension().is_some_and(|ext| {
+                    matches!(
+                        ext.to_string_lossy().to_ascii_lowercase().as_str(),
+                        "jpg" | "jpeg" | "png"
+                    )
+                })
+        })
+        .collect();
+    images.sort_by_cached_key(|name| name.to_lowercase());
+    output(
+        Command::new("/usr/bin/tar")
+            .arg("-xOf")
+            .arg(path)
+            .arg("--")
+            .arg(images.first()?),
+        16 * 1024 * 1024,
+    )
+}
+
+#[cfg(not(target_os = "macos"))]
+fn comic_cover(_path: &Path) -> Option<Vec<u8>> {
+    None
+}
+
+#[cfg(target_os = "macos")]
+fn file_cover_preview(path: &Path) -> Option<Vec<u8>> {
+    if path.extension().is_some_and(|ext| {
+        matches!(
+            ext.to_string_lossy().to_ascii_lowercase().as_str(),
+            "cbr" | "cbz" | "cb7" | "cbt" | "cba"
+        )
+    }) {
+        return None;
+    }
+    use std::{
+        process::{Command, Stdio},
+        thread,
+        time::{Duration, Instant},
+    };
+    let output_dir = tempfile::tempdir().ok()?;
+    let mut child = Command::new("/usr/bin/qlmanage")
+        .args(["-t", "-s", "640", "-o"])
+        .arg(output_dir.path())
+        .arg(path)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let deadline = Instant::now() + Duration::from_secs(8);
+    loop {
+        if child.try_wait().ok()?.is_some() {
+            break;
+        }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return None;
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+    let preview = fs::read_dir(output_dir.path())
+        .ok()?
+        .filter_map(Result::ok)
+        .find(|entry| entry.path().extension().is_some_and(|ext| ext == "png"))?
+        .path();
+    if fs::metadata(&preview).ok()?.len() > 16 * 1024 * 1024 {
+        return None;
+    }
+    fs::read(preview).ok()
+}
+
+#[cfg(not(target_os = "macos"))]
+fn file_cover_preview(_path: &Path) -> Option<Vec<u8>> {
+    None
+}
+
 fn epub_files(root: &Path) -> io::Result<Vec<(PathBuf, Metadata)>> {
     let mut found = Vec::new();
     let mut directories = vec![root.to_owned()];
@@ -251,9 +394,39 @@ fn epub_files(root: &Path) -> io::Result<Vec<(PathBuf, Metadata)>> {
                     directories.push(path);
                 }
             } else if kind.is_file()
-                && path
-                    .extension()
-                    .is_some_and(|extension| extension.eq_ignore_ascii_case("epub"))
+                && path.extension().is_some_and(|extension| {
+                    matches!(
+                        extension.to_string_lossy().to_ascii_lowercase().as_str(),
+                        "epub"
+                            | "pdf"
+                            | "mobi"
+                            | "mob"
+                            | "azw"
+                            | "awz"
+                            | "azw3"
+                            | "azw4"
+                            | "cbz"
+                            | "cbr"
+                            | "cb7"
+                            | "cbt"
+                            | "cba"
+                            | "fb2"
+                            | "djvu"
+                            | "djv"
+                            | "txt"
+                            | "rtf"
+                            | "doc"
+                            | "docx"
+                            | "odt"
+                            | "html"
+                            | "htm"
+                            | "lit"
+                            | "lrf"
+                            | "pdb"
+                            | "prc"
+                            | "kfx"
+                    )
+                })
             {
                 match entry.metadata() {
                     Ok(metadata) if metadata.is_file() => found.push((path, metadata)),
@@ -270,6 +443,7 @@ fn epub_files(root: &Path) -> io::Result<Vec<(PathBuf, Metadata)>> {
 
 fn revision(metadata: &Metadata) -> String {
     let mut hasher = DefaultHasher::new();
+    "cover-renderer-v3".hash(&mut hasher);
     metadata.len().hash(&mut hasher);
     metadata.modified().ok().hash(&mut hasher);
     #[cfg(unix)]
@@ -339,7 +513,7 @@ mod tests {
         fs::create_dir(&calibre).unwrap();
         fs::write(folder.path().join("Unknown.epub"), "filename fallback").unwrap();
         fs::write(nested.join("Another.EPUB"), "another EPUB").unwrap();
-        fs::write(nested.join("Ignored.pdf"), "not an EPUB").unwrap();
+        fs::write(nested.join("Ignored.jpg"), "not an EPUB").unwrap();
         fs::write(calibre.join("metadata.db"), "Calibre index").unwrap();
         fs::write(calibre.join("Managed.epub"), "Calibre book").unwrap();
 

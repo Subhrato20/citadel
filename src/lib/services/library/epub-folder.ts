@@ -34,6 +34,30 @@ const collator = new Intl.Collator(undefined, {
 });
 const compareNames = (a: { name: string }, b: { name: string }) =>
 	collator.compare(a.name, b.name);
+const formatMimeType = (path: string): string => {
+	const extension = path.split(".").pop()?.toLowerCase() ?? "";
+	const types: Record<string, string> = {
+		epub: "application/epub+zip",
+		pdf: "application/pdf",
+		mobi: "application/x-mobipocket-ebook",
+		mob: "application/x-mobipocket-ebook",
+		azw: "application/vnd.amazon.ebook",
+		awz: "application/vnd.amazon.ebook",
+		azw3: "application/vnd.amazon.ebook-kf8",
+		cbz: "application/vnd.comicbook+zip",
+		cbr: "application/vnd.comicbook-rar",
+		fb2: "application/x-fictionbook+xml",
+		djvu: "image/vnd.djvu",
+		djv: "image/vnd.djvu",
+		txt: "text/plain",
+		rtf: "application/rtf",
+		html: "text/html",
+		htm: "text/html",
+		docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+		odt: "application/vnd.oasis.opendocument.text",
+	};
+	return types[extension] ?? "application/octet-stream";
+};
 const epoch = "1970-01-01T00:00:00Z";
 const encoder = new TextEncoder();
 const routeId = (value: string): string =>
@@ -130,7 +154,7 @@ const folderSnapshot = (input: FolderEpub[]) => {
 				.join(", "),
 			tag_list: [...new Set(file.tags)],
 			file_list: [
-				{ Local: { path: file.path, mime_type: "application/epub+zip" } },
+				{ Local: { path: file.path, mime_type: formatMimeType(file.path) } },
 			],
 			cover_image: file.coverUrl
 				? { kind: "Local", url: file.coverUrl, local_path: null }

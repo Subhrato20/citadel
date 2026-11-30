@@ -102,7 +102,8 @@ export function LibraryTree({
 									setExpanded((old) => ({ ...old, [lib.id]: !shown }))
 								}
 							>
-								<span aria-hidden="true" className={styles.chevron} /><span className={styles.shelfName}>{lib.displayName}</span>
+								<span aria-hidden="true" className={styles.chevron} />
+								<span className={styles.shelfName}>{lib.displayName}</span>
 							</button>
 							{shown && (
 								<div className={styles.treeChildren}>

@@ -1,8 +1,6 @@
 import { useEffect } from "react";
-import { LibraryState, useLibraryStore } from "@/stores/library/store";
+import { useLibraryStore } from "@/stores/library/store";
 import { useSettings } from "@/stores/settings/store";
-
-const FOLDER_REFRESH_MS = 3000;
 
 /**
  * Initializes the library store when the active library path changes.
@@ -15,12 +13,6 @@ export const useInitializeLibraryStore = () => {
 	const libraryPath = activeLibrary?.absolutePath;
 	const libraryType = activeLibrary?.kind ?? "calibre";
 	const actions = useLibraryStore((state) => state.actions);
-	const shownLibrary = useLibraryStore((state) =>
-		state.libraryState === LibraryState.ready &&
-		state.confirmedLibraryPath === libraryPath
-			? state.library
-			: null,
-	);
 
 	useEffect(() => {
 		if (libraryPath !== undefined) {
@@ -34,24 +26,4 @@ export const useInitializeLibraryStore = () => {
 		}
 	}, [libraryPath, libraryType, actions]);
 
-	useEffect(() => {
-		const refresh = shownLibrary?.refreshFolder;
-		if (!refresh) return;
-		let stopped = false;
-		let timeout: ReturnType<typeof setTimeout>;
-		const sync = async () => {
-			try {
-				const changed = await refresh();
-				if (!stopped && changed) actions.invalidateBooks();
-			} catch {
-				// A disconnected folder keeps its last snapshot and retries.
-			}
-			if (!stopped) timeout = setTimeout(sync, FOLDER_REFRESH_MS);
-		};
-		timeout = setTimeout(sync, FOLDER_REFRESH_MS);
-		return () => {
-			stopped = true;
-			clearTimeout(timeout);
-		};
-	}, [shownLibrary, actions]);
 };
